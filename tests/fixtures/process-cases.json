@@ -1,0 +1,380 @@
+{
+  "cases": [
+    {
+      "id": "tank_fill_hysteresis",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "tank", "params": {"level0": 1500, "lowAt": 2000, "highAt": 8000, "fillRate": 1000, "drainRate": 1000, "leakRate": 0}},
+        "tags": [
+          {"name": "LOW", "addr": "I0.0", "type": "BOOL"},
+          {"name": "HIGH", "addr": "I0.1", "type": "BOOL"},
+          {"name": "LEVEL", "addr": "IW0", "type": "INT"},
+          {"name": "PUMP", "addr": "Q0.0", "type": "BOOL"}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"nc": "LOW"}, {"set": "PUMP"}]}},
+          {"logic": {"series": [{"no": "HIGH"}, {"reset": "PUMP"}]}}
+        ]
+      },
+      "duration": 7000,
+      "expect": [
+        {"t": 0, "field": "PUMP", "value": 1},
+        {"t": 0, "field": "level", "value": 1510},
+        {"t": 1000, "field": "level", "value": 2510},
+        {"t": 1000, "field": "LOW", "value": 1},
+        {"t": 6490, "field": "level", "value": 8000},
+        {"t": 6500, "field": "PUMP", "value": 0},
+        {"t": 6500, "field": "overflow", "value": 0},
+        {"t": 7000, "field": "level", "value": 8000}
+      ]
+    },
+    {
+      "id": "tank_overflow_fault",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "tank", "params": {"level0": 9500, "fillRate": 1000, "drainRate": 0, "leakRate": 0}},
+        "tags": [
+          {"name": "RUN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "PUMP", "addr": "Q0.0", "type": "BOOL"}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"no": "RUN"}, {"coil": "PUMP"}]}}
+        ]
+      },
+      "events": [{"t": 0, "set": {"RUN": 1}}],
+      "duration": 600,
+      "expect": [
+        {"t": 490, "field": "level", "value": 10000},
+        {"t": 490, "field": "overflow", "value": 0},
+        {"t": 500, "field": "level", "value": 10000},
+        {"t": 500, "field": "overflow", "value": 1}
+      ]
+    },
+    {
+      "id": "parking_entry_exit",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "parking", "params": {"capacity": 2, "cars0": 0, "gateSpeed": 2000, "pulseMs": 200}},
+        "tags": [
+          {"name": "CAR_IN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "CAR_OUT", "addr": "I0.1", "type": "BOOL"},
+          {"name": "SENS_IN", "addr": "I0.2", "type": "BOOL"},
+          {"name": "SENS_OUT", "addr": "I0.3", "type": "BOOL"},
+          {"name": "GATE", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "FULL", "addr": "Q0.1", "type": "BOOL"}
+        ],
+        "blocks": [{"name": "C1", "type": "CTUD", "pt": 2}],
+        "rungs": [
+          {"logic": {"series": [{"no": "SENS_IN"}, {"ctu": "C1"}]}},
+          {"logic": {"series": [{"no": "SENS_OUT"}, {"ctd": "C1"}]}},
+          {"logic": {"series": [{"no": "C1"}, {"coil": "FULL"}]}},
+          {"logic": {"series": [{"no": "SENS_IN"}, {"coil": "GATE"}]}}
+        ]
+      },
+      "events": [
+        {"t": 0, "set": {"CAR_IN": 1}}, {"t": 50, "set": {"CAR_IN": 0}},
+        {"t": 400, "set": {"CAR_IN": 1}}, {"t": 450, "set": {"CAR_IN": 0}},
+        {"t": 800, "set": {"CAR_OUT": 1}}, {"t": 850, "set": {"CAR_OUT": 0}}
+      ],
+      "duration": 1000,
+      "expect": [
+        {"t": 0, "field": "cars", "value": 1},
+        {"t": 100, "field": "C1.CV", "value": 1},
+        {"t": 500, "field": "cars", "value": 2},
+        {"t": 500, "field": "FULL", "value": 1},
+        {"t": 900, "field": "cars", "value": 1},
+        {"t": 900, "field": "FULL", "value": 0},
+        {"t": 900, "field": "collision", "value": 0}
+      ]
+    },
+    {
+      "id": "parking_over_capacity",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "parking", "params": {"capacity": 1, "cars0": 1}},
+        "tags": [{"name": "CAR_IN", "addr": "I0.0", "type": "BOOL"}],
+        "rungs": []
+      },
+      "events": [{"t": 20, "set": {"CAR_IN": 1}}],
+      "duration": 50,
+      "expect": [
+        {"t": 10, "field": "collision", "value": 0},
+        {"t": 20, "field": "cars", "value": 2},
+        {"t": 20, "field": "collision", "value": 1}
+      ]
+    },
+    {
+      "id": "traffic_safe_cycle",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "traffic", "params": {}},
+        "tags": [
+          {"name": "PED_BTN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "CAR_R", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "CAR_Y", "addr": "Q0.1", "type": "BOOL"},
+          {"name": "CAR_G", "addr": "Q0.2", "type": "BOOL"},
+          {"name": "PED_R", "addr": "Q0.3", "type": "BOOL"},
+          {"name": "PED_G", "addr": "Q0.4", "type": "BOOL"},
+          {"name": "REQ", "addr": "M0.0", "type": "BOOL"}
+        ],
+        "blocks": [
+          {"name": "TY", "type": "TON", "pt": 500},
+          {"name": "TP", "type": "TON", "pt": 1000}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"no": "PED_BTN"}, {"set": "REQ"}]}},
+          {"logic": {"series": [{"no": "REQ"}, {"ton": "TY"}]}},
+          {"logic": {"series": [{"no": "TY"}, {"ton": "TP"}]}},
+          {"logic": {"series": [{"no": "TP"}, {"reset": "REQ"}]}},
+          {"logic": {"series": [{"nc": "REQ"}, {"coil": "CAR_G"}]}},
+          {"logic": {"series": [{"no": "REQ"}, {"nc": "TY"}, {"coil": "CAR_Y"}]}},
+          {"logic": {"series": [{"no": "REQ"}, {"no": "TY"}, {"coil": "CAR_R"}]}},
+          {"logic": {"series": [{"no": "REQ"}, {"no": "TY"}, {"nc": "CAR_G"}, {"coil": "PED_G"}]}},
+          {"logic": {"series": [{"nc": "PED_G"}, {"coil": "PED_R"}]}}
+        ]
+      },
+      "events": [{"t": 100, "set": {"PED_BTN": 1}}, {"t": 150, "set": {"PED_BTN": 0}}],
+      "duration": 1800,
+      "expect": [
+        {"t": 50, "field": "CAR_G", "value": 1},
+        {"t": 50, "field": "conflict", "value": 0},
+        {"t": 200, "field": "CAR_Y", "value": 1},
+        {"t": 200, "field": "pedRequest", "value": 1},
+        {"t": 700, "field": "PED_G", "value": 1},
+        {"t": 700, "field": "pedRequest", "value": 0},
+        {"t": 700, "field": "conflict", "value": 0},
+        {"t": 1700, "field": "CAR_G", "value": 1}
+      ]
+    },
+    {
+      "id": "traffic_conflict_detected",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "traffic", "params": {}},
+        "tags": [
+          {"name": "EN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "CAR_G", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "PED_G", "addr": "Q0.1", "type": "BOOL"}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"no": "EN"}, {"coil": "CAR_G"}]}},
+          {"logic": {"series": [{"no": "EN"}, {"coil": "PED_G"}]}}
+        ]
+      },
+      "events": [{"t": 0, "set": {"EN": 1}}],
+      "duration": 20,
+      "expect": [
+        {"t": 0, "field": "conflict", "value": 1}
+      ]
+    },
+    {
+      "id": "packing_cycle",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "packing", "params": {"boxSize": 2, "beltSpeed": 1000, "pushSpeed": 5000}},
+        "tags": [
+          {"name": "START", "addr": "I0.0", "type": "BOOL"},
+          {"name": "ITEM_SENS", "addr": "I0.1", "type": "BOOL"},
+          {"name": "PUSH_EXT", "addr": "I0.2", "type": "BOOL"},
+          {"name": "PUSH_RET", "addr": "I0.3", "type": "BOOL"},
+          {"name": "BELT", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "PUSHER", "addr": "Q0.1", "type": "BOOL"}
+        ],
+        "blocks": [{"name": "C1", "type": "CTU", "pt": 2}],
+        "rungs": [
+          {"logic": {"series": [{"no": "ITEM_SENS"}, {"ctu": "C1"}]}},
+          {"logic": {"series": [{"no": "START"}, {"nc": "C1"}, {"no": "PUSH_RET"}, {"coil": "BELT"}]}},
+          {"logic": {"series": [{"no": "C1"}, {"coil": "PUSHER"}]}},
+          {"logic": {"series": [{"no": "PUSH_EXT"}, {"cres": "C1"}]}}
+        ]
+      },
+      "events": [{"t": 0, "set": {"START": 1}}],
+      "duration": 2600,
+      "expect": [
+        {"t": 990, "field": "inBox", "value": 1},
+        {"t": 1990, "field": "inBox", "value": 2},
+        {"t": 2250, "field": "boxesDone", "value": 1},
+        {"t": 2250, "field": "inBox", "value": 0},
+        {"t": 2500, "field": "jam", "value": 0}
+      ]
+    },
+    {
+      "id": "packing_jam_fault",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "packing", "params": {"boxSize": 1, "beltSpeed": 1000, "pushSpeed": 2500}},
+        "tags": [
+          {"name": "RUN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "BELT", "addr": "Q0.0", "type": "BOOL"}
+        ],
+        "rungs": [{"logic": {"series": [{"no": "RUN"}, {"coil": "BELT"}]}}]
+      },
+      "events": [{"t": 0, "set": {"RUN": 1}}],
+      "duration": 2100,
+      "expect": [
+        {"t": 1000, "field": "jam", "value": 0},
+        {"t": 2000, "field": "inBox", "value": 2},
+        {"t": 2000, "field": "jam", "value": 1}
+      ]
+    },
+    {
+      "id": "garage_open_and_reverse",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "garage", "params": {"pos0": 0, "doorSpeed": 1000}},
+        "tags": [
+          {"name": "OPEN_BTN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "CLOSE_BTN", "addr": "I0.1", "type": "BOOL"},
+          {"name": "LS_OPEN", "addr": "I0.2", "type": "BOOL"},
+          {"name": "LS_CLOSED", "addr": "I0.3", "type": "BOOL"},
+          {"name": "PHOTO", "addr": "I0.4", "type": "BOOL"},
+          {"name": "OPEN_M", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "CLOSE_M", "addr": "Q0.1", "type": "BOOL"}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"parallel": [{"no": "CLOSE_BTN"}, {"no": "CLOSE_M"}]}, {"nc": "LS_CLOSED"}, {"nc": "PHOTO"}, {"nc": "OPEN_M"}, {"coil": "CLOSE_M"}]}},
+          {"logic": {"series": [{"parallel": [{"no": "OPEN_BTN"}, {"no": "OPEN_M"}, {"series": [{"no": "PHOTO"}, {"nc": "LS_CLOSED"}]}]}, {"nc": "LS_OPEN"}, {"nc": "CLOSE_M"}, {"coil": "OPEN_M"}]}}
+        ]
+      },
+      "events": [
+        {"t": 0, "set": {"OPEN_BTN": 1}}, {"t": 50, "set": {"OPEN_BTN": 0}},
+        {"t": 1100, "set": {"CLOSE_BTN": 1}}, {"t": 1150, "set": {"CLOSE_BTN": 0}},
+        {"t": 1400, "set": {"PHOTO": 1}}, {"t": 1450, "set": {"PHOTO": 0}}
+      ],
+      "duration": 2000,
+      "expect": [
+        {"t": 990, "field": "pos", "value": 1000},
+        {"t": 1000, "field": "LS_OPEN", "value": 1},
+        {"t": 1390, "field": "pos", "value": 700},
+        {"t": 1400, "field": "OPEN_M", "value": 1},
+        {"t": 1400, "field": "fault", "value": 0},
+        {"t": 1800, "field": "pos", "value": 1000}
+      ]
+    },
+    {
+      "id": "garage_interlock_fault",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "garage", "params": {"pos0": 500, "doorSpeed": 1000}},
+        "tags": [
+          {"name": "EN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "OPEN_M", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "CLOSE_M", "addr": "Q0.1", "type": "BOOL"}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"no": "EN"}, {"coil": "OPEN_M"}]}},
+          {"logic": {"series": [{"no": "EN"}, {"coil": "CLOSE_M"}]}}
+        ]
+      },
+      "events": [{"t": 0, "set": {"EN": 1}}],
+      "duration": 50,
+      "expect": [
+        {"t": 0, "field": "interlockFault", "value": 1},
+        {"t": 0, "field": "fault", "value": 1},
+        {"t": 50, "field": "pos", "value": 500}
+      ]
+    },
+    {
+      "id": "heater_heat_and_cool",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "heater", "params": {"temp0": 2000, "ambient": 2000, "heatRate": 1000, "coolRate": 500, "fanRate": 500, "alarmAt": 8500}},
+        "tags": [
+          {"name": "TEMP", "addr": "IW0", "type": "INT"},
+          {"name": "HEATER", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "FAN", "addr": "Q0.1", "type": "BOOL"},
+          {"name": "DEG", "addr": "MW0", "type": "INT"}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"scale": ["TEMP", "DEG", 0, 4095, 0, 100]}]}},
+          {"logic": {"series": [{"lt": ["DEG", 30]}, {"set": "HEATER"}]}},
+          {"logic": {"series": [{"ge": ["DEG", 35]}, {"reset": "HEATER"}]}},
+          {"logic": {"series": [{"ge": ["DEG", 35]}, {"coil": "FAN"}]}}
+        ]
+      },
+      "duration": 4000,
+      "expect": [
+        {"t": 0, "field": "HEATER", "value": 1},
+        {"t": 0, "field": "temp", "value": 2010},
+        {"t": 1000, "field": "temp", "value": 2510},
+        {"t": 3500, "field": "overtemp", "value": 0}
+      ]
+    },
+    {
+      "id": "heater_overtemp",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "heater", "params": {"temp0": 8000, "ambient": 2000, "heatRate": 2000, "coolRate": 0, "alarmAt": 8500}},
+        "tags": [
+          {"name": "EN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "HEATER", "addr": "Q0.0", "type": "BOOL"}
+        ],
+        "rungs": [{"logic": {"series": [{"no": "EN"}, {"coil": "HEATER"}]}}]
+      },
+      "events": [{"t": 0, "set": {"EN": 1}}],
+      "duration": 300,
+      "expect": [
+        {"t": 200, "field": "overtemp", "value": 0},
+        {"t": 240, "field": "temp", "value": 8500},
+        {"t": 240, "field": "overtemp", "value": 1}
+      ]
+    },
+    {
+      "id": "conveyor_transfer_and_estop",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "conveyor", "params": {"speed1": 1000, "speed2": 1000, "autoFeed": 1}},
+        "tags": [
+          {"name": "RUN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "ESTOP", "addr": "I0.1", "type": "BOOL"},
+          {"name": "BELT1", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "BELT2", "addr": "Q0.1", "type": "BOOL"}
+        ],
+        "rungs": [
+          {"logic": {"series": [{"no": "RUN"}, {"nc": "ESTOP"}, {"coil": "BELT1"}]}},
+          {"logic": {"series": [{"no": "RUN"}, {"nc": "ESTOP"}, {"coil": "BELT2"}]}}
+        ]
+      },
+      "events": [{"t": 0, "set": {"RUN": 1}}, {"t": 2200, "set": {"ESTOP": 1}}],
+      "duration": 2300,
+      "expect": [
+        {"t": 990, "field": "pos2", "value": 0},
+        {"t": 1990, "field": "completed", "value": 1},
+        {"t": 2200, "field": "BELT1", "value": 0},
+        {"t": 2200, "field": "estopViolation", "value": 0}
+      ]
+    },
+    {
+      "id": "conveyor_dropped_item",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "process": {"type": "conveyor", "params": {"speed1": 1000, "speed2": 1000, "autoFeed": 0}},
+        "tags": [
+          {"name": "RUN", "addr": "I0.0", "type": "BOOL"},
+          {"name": "BELT1", "addr": "Q0.0", "type": "BOOL"}
+        ],
+        "rungs": [{"logic": {"series": [{"no": "RUN"}, {"coil": "BELT1"}]}}]
+      },
+      "events": [{"t": 0, "set": {"RUN": 1}}],
+      "duration": 1100,
+      "expect": [
+        {"t": 980, "field": "dropped", "value": 0},
+        {"t": 990, "field": "dropped", "value": 1}
+      ]
+    }
+  ]
+}

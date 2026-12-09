@@ -127,6 +127,10 @@ class program {
         if ($constraints !== null) {
             return $constraints;
         }
+        $processproblem = process::validate($program['process'] ?? null);
+        if ($processproblem !== null) {
+            return $processproblem;
+        }
         $used = [];
         foreach (array_values($program['rungs']) as $i => $rung) {
             $problem = self::validate_node(is_array($rung) ? ($rung['logic'] ?? null) : null, $names, $blocks, $used, 0);

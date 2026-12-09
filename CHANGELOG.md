@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 - 2026-12-09 (alpha)
+- Fixed-point PHP process models (`classes/local/process.php`), the exact twin of `filter_plclab` 0.5.0 (tank, car park,
+  traffic light, box packing, garage door, chamber heater, and two-stage conveyor belt).
+- New check types `scenario` (unified bit/word/block expectations over a time script) and `closed_loop` (couples the
+  submitted program to a process model and verifies invariants over every scan plus time-point expectations).
+- All 14 closed-loop golden cases in `tests/fixtures/process-cases.json` run through PHPUnit (`tests/process_test.php`).
+
 ## 0.4.0 - 2026-12-10 (alpha)
 - New check type `register_value`: the integer value of a word tag (or NAME.ET, NAME.CV) at given times. A scenario may
   set an analogue input word (IW) to 0 to 4095.

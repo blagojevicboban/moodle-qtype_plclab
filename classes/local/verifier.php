@@ -34,7 +34,7 @@ namespace qtype_plclab\local;
  */
 class verifier {
     /** Check types of the current phase. */
-    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value', 'register_value'];
+    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value', 'register_value', 'scenario', 'closed_loop'];
 
     /** Largest number of checks in one question. */
     public const MAX_CHECKS = 30;
@@ -65,14 +65,18 @@ class verifier {
             if (isset($check['label']) && !is_string($check['label'])) {
                 return ['key' => 'error_checks', 'a' => $where . 'label'];
             }
-            $problem = self::validate_scenario_part($check, $program);
-            if ($problem === null) {
-                $problem = match ($check['type']) {
-                    'output_at' => self::validate_output_at($check, $program),
-                    'timing' => self::validate_timing($check, $program),
-                    'register_value' => self::validate_register_value($check, $program),
-                    default => self::validate_counter_value($check, $program),
-                };
+            if ($check['type'] === 'closed_loop') {
+                $problem = self::validate_closed_loop($check, $program);
+            } else {
+                $problem = self::validate_scenario_part($check, $program);
+                if ($problem === null) {
+                    $problem = match ($check['type']) {
+                        'output_at' => self::validate_output_at($check, $program),
+                        'timing' => self::validate_timing($check, $program),
+                        'register_value', 'scenario' => self::validate_register_value($check, $program),
+                        default => self::validate_counter_value($check, $program),
+                    };
+                }
             }
             if ($problem !== null) {
                 return ['key' => 'error_checks', 'a' => $where . $problem];
@@ -220,6 +224,71 @@ class verifier {
     }
 
     /**
+     * Validate a closed_loop check: process spec, duration/events, invariants and/or time expectations.
+     *
+     * @param array $check the check
+     * @param array|null $program the valid start program, or null when it is not known
+     * @return string|null
+     */
+    private static function validate_closed_loop(array $check, ?array $program): ?string {
+        $spec = $check['process'] ?? ($program['process'] ?? null);
+        if ($spec === null) {
+            return 'process';
+        }
+        $procproblem = process::validate($spec);
+        if ($procproblem !== null) {
+            return $procproblem;
+        }
+        $duration = $check['duration'] ?? null;
+        $scanms = $program !== null ? engine::compile($program)['scanms'] : engine::DEFAULT_SCAN_MS;
+        if (!is_int($duration) || $duration < 0 || intdiv($duration, $scanms) + 1 > process::MAX_SCANS) {
+            return 'duration';
+        }
+        if (array_key_exists('events', $check)) {
+            $scen = ['events' => $check['events'], 'duration' => $duration];
+            if ($program !== null) {
+                $sprob = scenario::validate($program, $scen);
+                if ($sprob !== null) {
+                    return $sprob;
+                }
+            } else if (!is_array($check['events'])) {
+                return 'events';
+            }
+        }
+        $invs = $check['invariants'] ?? [];
+        $exps = $check['expect'] ?? [];
+        if (!is_array($invs) || !is_array($exps) || ($invs === [] && $exps === [])) {
+            return 'invariants';
+        }
+        foreach ($invs as $j => $inv) {
+            $op = $inv['op'] ?? 'eq';
+            if (
+                !is_array($inv) || !is_string($inv['field'] ?? null) || !in_array($op, process::OPS, true) ||
+                    !is_int($inv['value'] ?? null) || abs($inv['value']) > program::LITERAL_MAX
+            ) {
+                return 'invariant ' . ($j + 1);
+            }
+            if (array_key_exists('from', $inv) && (!is_int($inv['from']) || $inv['from'] < 0)) {
+                return 'invariant ' . ($j + 1);
+            }
+            if (array_key_exists('to', $inv) && (!is_int($inv['to']) || $inv['to'] < 0)) {
+                return 'invariant ' . ($j + 1);
+            }
+        }
+        foreach ($exps as $j => $exp) {
+            $op = $exp['op'] ?? 'eq';
+            if (
+                !is_array($exp) || !is_int($exp['t'] ?? null) || $exp['t'] < 0 || !is_string($exp['field'] ?? null) ||
+                    !in_array($op, process::OPS, true) || !is_int($exp['value'] ?? null) ||
+                    abs($exp['value']) > program::LITERAL_MAX
+            ) {
+                return 'expect ' . ($j + 1);
+            }
+        }
+        return null;
+    }
+
+    /**
      * Compare a submitted program with the constraints and the locked rungs of the starting program.
      *
      * @param array $template the decoded start program (may be empty)
@@ -343,6 +412,60 @@ class verifier {
     }
 
     /**
+     * Run a closed_loop check on a valid submitted program.
+     *
+     * @param array $program the submitted program
+     * @param array $check the check
+     * @param array $result initial result array
+     * @return array
+     */
+    private static function run_closed_loop(array $program, array $check, array $result): array {
+        $spec = $check['process'] ?? ($program['process'] ?? null);
+        $problem = $spec === null ? 'process' : process::validate($spec);
+        if ($problem !== null) {
+            $result['reason'] = $problem;
+            return $result;
+        }
+        $events = $check['events'] ?? [];
+        if ($events !== []) {
+            $sprob = scenario::validate($program, ['events' => $events, 'duration' => $check['duration']]);
+            if ($sprob !== null) {
+                $result['reason'] = $sprob;
+                return $result;
+            }
+        }
+        $run = process::run($program, $spec, $events, $check['duration']);
+        foreach ($check['invariants'] ?? [] as $inv) {
+            $op = $inv['op'] ?? 'eq';
+            $from = isset($inv['from']) ? intdiv($inv['from'], $run['scanms']) : 0;
+            $last = count($run['states']) - 1;
+            $to = isset($inv['to']) ? min(intdiv($inv['to'], $run['scanms']), $last) : $last;
+            for ($k = $from; $k <= $to; $k++) {
+                $actual = $run['states'][$k][$inv['field']] ?? null;
+                if ($actual === null || !process::compare_op($actual, $op, $inv['value'])) {
+                    $result['detail'] = [
+                        't' => $k * $run['scanms'], 'tag' => $inv['field'], 'expected' => $inv['value'], 'actual' => $actual,
+                    ];
+                    return $result;
+                }
+            }
+        }
+        foreach ($check['expect'] ?? [] as $exp) {
+            $op = $exp['op'] ?? 'eq';
+            $row = $run['states'][intdiv($exp['t'], $run['scanms'])] ?? null;
+            $actual = $row[$exp['field']] ?? null;
+            if ($actual === null || !process::compare_op($actual, $op, $exp['value'])) {
+                $result['detail'] = [
+                    't' => $exp['t'], 'tag' => $exp['field'], 'expected' => $exp['value'], 'actual' => $actual,
+                ];
+                return $result;
+            }
+        }
+        $result['passed'] = true;
+        return $result;
+    }
+
+    /**
      * Run one check on a valid submitted program.
      *
      * @param array $program the submitted program
@@ -351,6 +474,9 @@ class verifier {
      */
     private static function run_check(array $program, array $check): array {
         $result = ['passed' => false, 'reason' => '', 'detail' => null];
+        if ($check['type'] === 'closed_loop') {
+            return self::run_closed_loop($program, $check, $result);
+        }
         $problem = scenario::validate($program, $check['scenario'] ?? null);
         if ($problem !== null) {
             $result['reason'] = $problem;

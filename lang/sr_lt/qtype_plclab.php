@@ -24,9 +24,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['check_closed_loop'] = 'Provera zatvorene petlje procesa';
 $string['check_counter_value'] = 'Vrednosti brojača u vremenu';
 $string['check_output_at'] = 'Vrednosti izlaza u vremenu';
 $string['check_register_value'] = 'Vrednosti registara u vremenu';
+$string['check_scenario'] = 'Provera scenarija';
 $string['check_timing'] = 'Vremenski trenutak promene izlaza';
 $string['checks'] = 'Provere (JSON)';
 $string['checks_help'] = 'JSON niz ponderisanih provera koje server izvršava nad poslatim programom. Provera output_at je {"type": "output_at", "label": "Startuje", "weight": 1, "scenario": {"events": [{"t": 100, "set": {"START": 1}}], "duration": 500}, "expect": [{"t": 100, "tag": "MOTOR", "value": 1}]}. Scenario postavlja ulazne tagove u trenucima izraženim u milisekundama virtuelnog vremena; svako očekivanje je vrednost taga (ili izlaza tajmera ili brojača, odnosno NAME.ET za proteklo vreme i NAME.CV za stanje brojača) posle skena koji počinje u trenutku t. Provera timing je {"type": "timing", "scenario": {...}, "tag": "MOTOR", "value": 1, "at": 3100, "tolerance": 10}: tag mora da dobije vrednost u trenutku at, uz toleranciju u milisekundama (jedan sken kada nije navedena). Provera counter_value ima očekivanja {"t": 300, "counter": "C1", "value": 2}. Ocena je zbir težina uspešnih provera podeljen zbirom svih težina. Provera register_value ima očekivanja {"t": 300, "tag": "R", "value": -7} i čita celobrojnu vrednost taga tipa reč, ili NAME.ET i NAME.CV; scenario može da postavi analogni ulaz (IW) na vrednost od 0 do 4095.';
