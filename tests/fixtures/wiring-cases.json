@@ -1,0 +1,329 @@
+{
+  "cases": [
+    {
+      "id": "valid_24v_pnp_buttons",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "COM", "role": "in_com"}, {"id": "I0.0", "role": "di"}, {"id": "I0.1", "role": "di"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "SB1", "kind": "btn_no", "terminals": [{"id": "1"}, {"id": "2"}]},
+          {"id": "SB2", "kind": "btn_nc", "terminals": [{"id": "1"}, {"id": "2"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"}, {"from": "PSU.-", "to": "PLC.COM"},
+          {"from": "PSU.+", "to": "SB1.1"}, {"from": "SB1.2", "to": "PLC.I0.0"},
+          {"from": "PSU.+", "to": "SB2.1"}, {"from": "SB2.2", "to": "PLC.I0.1"}
+        ]
+      },
+      "ok": true,
+      "codes": []
+    },
+    {
+      "id": "valid_npn_sensor",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "NPN", "outputType": "TRANSISTOR",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "COM", "role": "in_com"}, {"id": "I0.0", "role": "di"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "S1", "kind": "sensor_npn", "terminals": [{"id": "BN"}, {"id": "BU"}, {"id": "BK"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"}, {"from": "PSU.+", "to": "PLC.COM"},
+          {"from": "PSU.+", "to": "S1.BN"}, {"from": "PSU.-", "to": "S1.BU"}, {"from": "S1.BK", "to": "PLC.I0.0"}
+        ]
+      },
+      "ok": true,
+      "codes": []
+    },
+    {
+      "id": "valid_relay_ac_load",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "1L", "role": "out_com"}, {"id": "Q0.0", "role": "do"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "AC", "kind": "psu_230vac", "terminals": [{"id": "L"}, {"id": "N"}]},
+          {"id": "KM1", "kind": "load_ac", "terminals": [{"id": "A1"}, {"id": "A2"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"},
+          {"from": "AC.L", "to": "PLC.1L"}, {"from": "PLC.Q0.0", "to": "KM1.A1"}, {"from": "KM1.A2", "to": "AC.N"}
+        ]
+      },
+      "ok": true,
+      "codes": []
+    },
+    {
+      "id": "valid_transistor_dc_load",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "TRANSISTOR",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "1L", "role": "out_com"}, {"id": "Q0.0", "role": "do"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "HL1", "kind": "load_dc", "terminals": [{"id": "A1"}, {"id": "A2"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"},
+          {"from": "PSU.+", "to": "PLC.1L"}, {"from": "PLC.Q0.0", "to": "HL1.A1"}, {"from": "HL1.A2", "to": "PSU.-"}
+        ]
+      },
+      "ok": true,
+      "codes": []
+    },
+    {
+      "id": "valid_analog_0_10v",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY", "analogMode": "0-10V",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "AI0+", "role": "ai_pos"}, {"id": "AI0-", "role": "ai_neg"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "V1", "kind": "analog_0_10v", "terminals": [{"id": "BN"}, {"id": "BU"}, {"id": "OUT"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"},
+          {"from": "PSU.+", "to": "V1.BN"}, {"from": "PSU.-", "to": "V1.BU"},
+          {"from": "V1.OUT", "to": "PLC.AI0+"}, {"from": "PLC.AI0-", "to": "PSU.-"}
+        ]
+      },
+      "ok": true,
+      "codes": []
+    },
+    {
+      "id": "valid_analog_4_20ma",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY", "analogMode": "4-20mA",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "AI0+", "role": "ai_pos"}, {"id": "AI0-", "role": "ai_neg"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "PT1", "kind": "analog_4_20ma", "terminals": [{"id": "+"}, {"id": "-"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"},
+          {"from": "PSU.+", "to": "PT1.+"}, {"from": "PT1.-", "to": "PLC.AI0+"}, {"from": "PLC.AI0-", "to": "PSU.-"}
+        ]
+      },
+      "ok": true,
+      "codes": []
+    },
+    {
+      "id": "fault_short_24v",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [{"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"}]
+        },
+        "devices": [{"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]}],
+        "wires": [{"from": "PSU.+", "to": "PSU.-"}]
+      },
+      "ok": false,
+      "codes": ["short_24v"]
+    },
+    {
+      "id": "fault_mix_ac_dc",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [{"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"}]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "AC", "kind": "psu_230vac", "terminals": [{"id": "L"}, {"id": "N"}]}
+        ],
+        "wires": [{"from": "PSU.+", "to": "AC.L"}]
+      },
+      "ok": false,
+      "codes": ["mix_ac_dc"]
+    },
+    {
+      "id": "fault_230v_on_24v_plc",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [{"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"}]
+        },
+        "devices": [{"id": "AC", "kind": "psu_230vac", "terminals": [{"id": "L"}, {"id": "N"}]}],
+        "wires": [{"from": "AC.L", "to": "PLC.L+"}, {"from": "AC.N", "to": "PLC.M"}]
+      },
+      "ok": false,
+      "codes": ["wrong_supply_230_on_24"]
+    },
+    {
+      "id": "fault_reversed_plc_polarity",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [{"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"}]
+        },
+        "devices": [{"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]}],
+        "wires": [{"from": "PSU.-", "to": "PLC.L+"}, {"from": "PSU.+", "to": "PLC.M"}]
+      },
+      "ok": false,
+      "codes": ["reversed_polarity"]
+    },
+    {
+      "id": "fault_pnp_on_npn_input",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "NPN", "outputType": "RELAY",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "COM", "role": "in_com"}, {"id": "I0.0", "role": "di"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "S1", "kind": "sensor_pnp", "terminals": [{"id": "BN"}, {"id": "BU"}, {"id": "BK"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"}, {"from": "PSU.+", "to": "PLC.COM"},
+          {"from": "PSU.+", "to": "S1.BN"}, {"from": "PSU.-", "to": "S1.BU"}, {"from": "S1.BK", "to": "PLC.I0.0"}
+        ]
+      },
+      "ok": false,
+      "codes": ["pnp_on_npn_input"]
+    },
+    {
+      "id": "fault_npn_on_pnp_input",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "COM", "role": "in_com"}, {"id": "I0.0", "role": "di"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "S1", "kind": "sensor_npn", "terminals": [{"id": "BN"}, {"id": "BU"}, {"id": "BK"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"}, {"from": "PSU.-", "to": "PLC.COM"},
+          {"from": "PSU.+", "to": "S1.BN"}, {"from": "PSU.-", "to": "S1.BU"}, {"from": "S1.BK", "to": "PLC.I0.0"}
+        ]
+      },
+      "ok": false,
+      "codes": ["npn_on_pnp_input"]
+    },
+    {
+      "id": "fault_230v_on_24v_input",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "COM", "role": "in_com"}, {"id": "I0.0", "role": "di"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "AC", "kind": "psu_230vac", "terminals": [{"id": "L"}, {"id": "N"}]},
+          {"id": "SB1", "kind": "btn_no", "terminals": [{"id": "1"}, {"id": "2"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"}, {"from": "PSU.-", "to": "PLC.COM"},
+          {"from": "AC.L", "to": "SB1.1"}, {"from": "SB1.2", "to": "PLC.I0.0"}
+        ]
+      },
+      "ok": false,
+      "codes": ["ac_on_24v_input"]
+    },
+    {
+      "id": "fault_ac_load_on_transistor",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "TRANSISTOR",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "1L", "role": "out_com"}, {"id": "Q0.0", "role": "do"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "AC", "kind": "psu_230vac", "terminals": [{"id": "L"}, {"id": "N"}]},
+          {"id": "KM1", "kind": "load_ac", "terminals": [{"id": "A1"}, {"id": "A2"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"},
+          {"from": "PSU.+", "to": "PLC.1L"}, {"from": "PLC.Q0.0", "to": "KM1.A1"}, {"from": "KM1.A2", "to": "AC.N"}
+        ]
+      },
+      "ok": false,
+      "codes": ["ac_load_on_transistor"]
+    },
+    {
+      "id": "fault_analog_mode_mismatch",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY", "analogMode": "0-10V",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "AI0+", "role": "ai_pos"}, {"id": "AI0-", "role": "ai_neg"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "PT1", "kind": "analog_4_20ma", "terminals": [{"id": "+"}, {"id": "-"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"},
+          {"from": "PSU.+", "to": "PT1.+"}, {"from": "PT1.-", "to": "PLC.AI0+"}, {"from": "PLC.AI0-", "to": "PSU.-"}
+        ]
+      },
+      "ok": false,
+      "codes": ["analog_mode_mismatch"]
+    },
+    {
+      "id": "fault_4_20ma_reversed",
+      "wiring": {
+        "plc": {
+          "supply": "24VDC", "inputType": "PNP", "outputType": "RELAY", "analogMode": "4-20mA",
+          "terminals": [
+            {"id": "L+", "role": "pwr_pos"}, {"id": "M", "role": "pwr_neg"},
+            {"id": "AI0+", "role": "ai_pos"}, {"id": "AI0-", "role": "ai_neg"}
+          ]
+        },
+        "devices": [
+          {"id": "PSU", "kind": "psu_24vdc", "terminals": [{"id": "+"}, {"id": "-"}]},
+          {"id": "PT1", "kind": "analog_4_20ma", "terminals": [{"id": "+"}, {"id": "-"}]}
+        ],
+        "wires": [
+          {"from": "PSU.+", "to": "PLC.L+"}, {"from": "PSU.-", "to": "PLC.M"},
+          {"from": "PSU.+", "to": "PT1.-"}, {"from": "PT1.+", "to": "PLC.AI0+"}, {"from": "PLC.AI0-", "to": "PSU.-"}
+        ]
+      },
+      "ok": false,
+      "codes": ["sensor_reversed_polarity"]
+    }
+  ]
+}

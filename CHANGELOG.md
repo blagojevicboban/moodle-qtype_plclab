@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 - 2026-12-09 (alpha)
+- PHP hardware wiring validator and diagnostic checker (`classes/local/wiring.php`), the exact twin of `filter_plclab`
+  0.6.0.
+- New check type `wiring`: locks the template PLC and field devices so students can only edit wires, and grades against
+  all polarity, supply, PNP/NPN, relay/transistor and analogue wiring rules.
+- All 16 golden wiring cases in `tests/fixtures/wiring-cases.json` run through PHPUnit (`tests/wiring_test.php`).
+
 ## 0.5.0 - 2026-12-09 (alpha)
 - Fixed-point PHP process models (`classes/local/process.php`), the exact twin of `filter_plclab` 0.5.0 (tank, car park,
   traffic light, box packing, garage door, chamber heater, and two-stage conveyor belt).

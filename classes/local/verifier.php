@@ -34,7 +34,7 @@ namespace qtype_plclab\local;
  */
 class verifier {
     /** Check types of the current phase. */
-    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value', 'register_value', 'scenario', 'closed_loop'];
+    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value', 'register_value', 'scenario', 'closed_loop', 'wiring'];
 
     /** Largest number of checks in one question. */
     public const MAX_CHECKS = 30;
@@ -67,6 +67,8 @@ class verifier {
             }
             if ($check['type'] === 'closed_loop') {
                 $problem = self::validate_closed_loop($check, $program);
+            } else if ($check['type'] === 'wiring') {
+                $problem = $program !== null && !isset($program['wiring']) ? 'wiring' : null;
             } else {
                 $problem = self::validate_scenario_part($check, $program);
                 if ($problem === null) {
@@ -317,6 +319,15 @@ class verifier {
                 return 'rung ' . ($index + 1) . ' is locked';
             }
         }
+        if (isset($template['wiring'])) {
+            if (
+                !isset($program['wiring']) ||
+                    ($program['wiring']['plc'] ?? null) != $template['wiring']['plc'] ||
+                    ($program['wiring']['devices'] ?? null) != $template['wiring']['devices']
+            ) {
+                return 'wiring hardware is locked';
+            }
+        }
         return null;
     }
 
@@ -476,6 +487,20 @@ class verifier {
         $result = ['passed' => false, 'reason' => '', 'detail' => null];
         if ($check['type'] === 'closed_loop') {
             return self::run_closed_loop($program, $check, $result);
+        }
+        if ($check['type'] === 'wiring') {
+            if (!isset($program['wiring'])) {
+                $result['reason'] = 'wiring';
+                return $result;
+            }
+            $checked = wiring::check($program['wiring']);
+            if ($checked['ok']) {
+                $result['passed'] = true;
+            } else {
+                $first = $checked['issues'][0];
+                $result['reason'] = $first['code'] . ' (' . $first['device'] . ')';
+            }
+            return $result;
         }
         $problem = scenario::validate($program, $check['scenario'] ?? null);
         if ($problem !== null) {
