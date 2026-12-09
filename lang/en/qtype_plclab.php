@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 $string['check_closed_loop'] = 'Closed-loop process check';
 $string['check_counter_value'] = 'Counter values over time';
 $string['check_output_at'] = 'Output values over time';
+$string['check_panel_binding'] = 'HMI panel binding check';
 $string['check_register_value'] = 'Register values over time';
 $string['check_scenario'] = 'Scenario check';
 $string['check_timing'] = 'Timing of an output';

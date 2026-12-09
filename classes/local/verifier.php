@@ -34,7 +34,9 @@ namespace qtype_plclab\local;
  */
 class verifier {
     /** Check types of the current phase. */
-    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value', 'register_value', 'scenario', 'closed_loop', 'wiring'];
+    public const CHECK_TYPES = [
+        'output_at', 'timing', 'counter_value', 'register_value', 'scenario', 'closed_loop', 'wiring', 'panel_binding',
+    ];
 
     /** Largest number of checks in one question. */
     public const MAX_CHECKS = 30;
@@ -69,6 +71,8 @@ class verifier {
                 $problem = self::validate_closed_loop($check, $program);
             } else if ($check['type'] === 'wiring') {
                 $problem = $program !== null && !isset($program['wiring']) ? 'wiring' : null;
+            } else if ($check['type'] === 'panel_binding') {
+                $problem = self::validate_panel_binding($check);
             } else {
                 $problem = self::validate_scenario_part($check, $program);
                 if ($problem === null) {
@@ -220,6 +224,34 @@ class verifier {
             }
             if ($program !== null && !isset(self::readable_names($program)[$expect['tag']])) {
                 return 'expect tag ' . $expect['tag'];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Validate a panel_binding check: list of required HMI element bindings.
+     *
+     * @param array $check the check
+     * @return string|null
+     */
+    private static function validate_panel_binding(array $check): ?string {
+        $req = $check['require'] ?? null;
+        if (!is_array($req) || $req === [] || !array_is_list($req)) {
+            return 'require';
+        }
+        foreach ($req as $j => $item) {
+            if (
+                !is_array($item) || !in_array($item['kind'] ?? null, panel::KINDS, true) ||
+                    !is_string($item['tag'] ?? null) || $item['tag'] === ''
+            ) {
+                return 'require ' . ($j + 1);
+            }
+            if (isset($item['mode']) && !in_array($item['mode'], panel::BUTTON_MODES, true)) {
+                return 'require ' . ($j + 1);
+            }
+            if (isset($item['color']) && !in_array($item['color'], panel::LAMP_COLORS, true)) {
+                return 'require ' . ($j + 1);
             }
         }
         return null;
@@ -499,6 +531,16 @@ class verifier {
             } else {
                 $first = $checked['issues'][0];
                 $result['reason'] = $first['code'] . ' (' . $first['device'] . ')';
+            }
+            return $result;
+        }
+        if ($check['type'] === 'panel_binding') {
+            $checked = panel::check_bindings($program['panel'] ?? null, $check['require']);
+            if ($checked['passed']) {
+                $result['passed'] = true;
+            } else {
+                $m = $checked['missing'];
+                $result['reason'] = 'missing ' . $m['kind'] . ' bound to ' . $m['tag'];
             }
             return $result;
         }

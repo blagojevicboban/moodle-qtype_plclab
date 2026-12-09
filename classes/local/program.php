@@ -135,6 +135,10 @@ class program {
         if ($wiringproblem !== null) {
             return $wiringproblem;
         }
+        $panelproblem = panel::validate($program['panel'] ?? null, $names, $blocks);
+        if ($panelproblem !== null) {
+            return $panelproblem;
+        }
         $used = [];
         foreach (array_values($program['rungs']) as $i => $rung) {
             $problem = self::validate_node(is_array($rung) ? ($rung['logic'] ?? null) : null, $names, $blocks, $used, 0);

@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "id": "panel_valid_all_five_kinds",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "tags": [
+          {"name": "START", "addr": "I0.0", "type": "BOOL"},
+          {"name": "PUMP", "addr": "Q0.0", "type": "BOOL"},
+          {"name": "TEMP", "addr": "IW0", "type": "INT"},
+          {"name": "DEG", "addr": "MW0", "type": "INT"}
+        ],
+        "panel": {
+          "title": "Test HMI",
+          "elements": [
+            {"id": "e1", "kind": "button", "label": "Start", "tag": "START", "mode": "push"},
+            {"id": "e2", "kind": "lamp", "label": "Pump", "tag": "PUMP", "color": "green"},
+            {"id": "e3", "kind": "numeric", "label": "Deg", "tag": "DEG", "unit": "C"},
+            {"id": "e4", "kind": "gauge", "label": "Temp", "tag": "DEG", "min": 0, "max": 100, "unit": "C"},
+            {"id": "e5", "kind": "bar", "label": "Raw", "tag": "TEMP", "min": 0, "max": 4095}
+          ]
+        },
+        "rungs": []
+      },
+      "require": [
+        {"kind": "button", "tag": "START", "mode": "push"},
+        {"kind": "lamp", "tag": "PUMP", "color": "green"},
+        {"kind": "numeric", "tag": "DEG"},
+        {"kind": "gauge", "tag": "DEG"},
+        {"kind": "bar", "tag": "TEMP"}
+      ],
+      "passed": true
+    },
+    {
+      "id": "panel_missing_binding",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "tags": [
+          {"name": "START", "addr": "I0.0", "type": "BOOL"},
+          {"name": "PUMP", "addr": "Q0.0", "type": "BOOL"}
+        ],
+        "panel": {
+          "elements": [
+            {"id": "e1", "kind": "button", "label": "Start", "tag": "START"}
+          ]
+        },
+        "rungs": []
+      },
+      "require": [
+        {"kind": "button", "tag": "START"},
+        {"kind": "lamp", "tag": "PUMP"}
+      ],
+      "passed": false
+    },
+    {
+      "id": "panel_wrong_mode",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "tags": [{"name": "DRAIN", "addr": "I0.0", "type": "BOOL"}],
+        "panel": {
+          "elements": [
+            {"id": "e1", "kind": "button", "label": "Drain", "tag": "DRAIN", "mode": "push"}
+          ]
+        },
+        "rungs": []
+      },
+      "require": [
+        {"kind": "button", "tag": "DRAIN", "mode": "toggle"}
+      ],
+      "passed": false
+    },
+    {
+      "id": "panel_block_counter_binding",
+      "program": {
+        "schema": "plclab-v1",
+        "meta": {"scanMs": 10},
+        "tags": [{"name": "SENS", "addr": "I0.0", "type": "BOOL"}],
+        "blocks": [{"name": "C1", "type": "CTU", "pt": 5}],
+        "panel": {
+          "elements": [
+            {"id": "e1", "kind": "lamp", "label": "Done", "tag": "C1", "color": "yellow"},
+            {"id": "e2", "kind": "numeric", "label": "Count", "tag": "C1.CV"}
+          ]
+        },
+        "rungs": [{"logic": {"series": [{"no": "SENS"}, {"ctu": "C1"}]}}]
+      },
+      "require": [
+        {"kind": "lamp", "tag": "C1", "color": "yellow"},
+        {"kind": "numeric", "tag": "C1.CV"}
+      ],
+      "passed": true
+    }
+  ]
+}

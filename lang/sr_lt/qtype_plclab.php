@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 $string['check_closed_loop'] = 'Provera zatvorene petlje procesa';
 $string['check_counter_value'] = 'Vrednosti brojača u vremenu';
 $string['check_output_at'] = 'Vrednosti izlaza u vremenu';
+$string['check_panel_binding'] = 'Provera povezanosti HMI panela';
 $string['check_register_value'] = 'Vrednosti registara u vremenu';
 $string['check_scenario'] = 'Provera scenarija';
 $string['check_timing'] = 'Vremenski trenutak promene izlaza';

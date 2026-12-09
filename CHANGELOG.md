@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 - 2026-12-09 (alpha)
+- PHP HMI operator panel validator and binding checker (`classes/local/panel.php`), the exact twin of `filter_plclab`
+  0.7.0.
+- New check type `panel_binding`: verifies that required HMI elements (button, lamp, numeric, gauge, bar) exist and are
+  bound to the right PLC tags/blocks, combinable with behavioral checks (`scenario`, `closed_loop`).
+- Golden panel cases in `tests/fixtures/panel-cases.json` run through PHPUnit (`tests/panel_test.php`).
+
 ## 0.6.0 - 2026-12-09 (alpha)
 - PHP hardware wiring validator and diagnostic checker (`classes/local/wiring.php`), the exact twin of `filter_plclab`
   0.6.0.
