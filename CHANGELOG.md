@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 - 2026-12-09 (stable)
+- First stable release of the PLCLab question type (`MATURITY_STABLE`, requires `filter_plclab` 1.0.0).
+- Complete PHP server-side verifier matching the JavaScript engine bit-for-bit across 77 scan cases, 9 scenarios,
+  14 closed-loop process cases, 16 hardware wiring cases and 4 HMI panel binding cases (23 PHPUnit tests, 949 assertions).
+- Eight weighted check types: `output_at`, `timing`, `counter_value`, `register_value`, `scenario`, `closed_loop`,
+  `wiring` and `panel_binding`, with starting-program constraints and locked hardware enforcement.
+
 ## 0.8.0 - 2026-12-09 (alpha)
 - Requires filter_plclab 0.8.0; quiz attempts explicitly disable sandbox tag forcing (`allowForce: false`) so graded
   runs always evaluate the real submitted program.

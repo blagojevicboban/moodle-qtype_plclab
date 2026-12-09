@@ -1,6 +1,6 @@
 <div>
   <p><strong>PLCLab Question Type: Auto-graded PLC Programming</strong></p>
-  <p><em>The student writes a ladder program for a programmable logic controller; the server runs it and grades it. Alpha: the server grades by running the program.</em></p>
+  <p><em>Students write or repair IEC 61131-3 ladder programs, wire PLC terminals and bind HMI panel elements; the Moodle PHP server re-executes the submission and computes the grade deterministically.</em></p>
   <div>
     <a href="https://github.com/blagojevicboban/moodle-qtype_plclab/actions" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-qtype_plclab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
     <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
@@ -8,18 +8,19 @@
   </div>
 
   <hr>
-  <p><strong>What's new in 0.4.0</strong></p>
+  <p><strong>What's new in 1.0.0</strong></p>
   <ul>
-    <li><strong>Register checks:</strong> the integer value of a word tag at given times, for example a scaled sensor value.</li>
-    <li><strong>Analogue scenarios:</strong> a scenario can set an analogue input from 0 to 4095.</li>
-    <li><strong>Arithmetic:</strong> the server engine runs comparisons, arithmetic, MOV and SCALE exactly as the simulator does.</li>
+    <li><strong>Stable 1.0.0 release:</strong> complete PHP server-side verifier matching the browser simulator bit-for-bit across bit logic, timers, counters, word arithmetic, 7 process models, hardware wiring and HMI panels.</li>
+    <li><strong>Closed-loop process grading:</strong> run submitted programs against fixed-point tank, car park, traffic light, packing, garage door, heater and conveyor models with scan-by-scan invariants.</li>
+    <li><strong>Hardware wiring and HMI checks:</strong> server-side grading of terminal wiring rules and HMI tag bindings, with sandbox tag forcing disabled during quiz attempts.</li>
   </ul>
 
   <hr>
   <p><strong>Core features</strong></p>
   <ul>
-    <li><strong>Server-side grading:</strong> the answer is only the program; the grade is recomputed on the server.</li>
-    <li><strong>Backup and restore:</strong> the question options are included.</li>
+    <li><strong>Server-side grading:</strong> only the program JSON is submitted; the PHP engine recomputes the grade using weighted checks (output_at, timing, counter_value, register_value, scenario, closed_loop, wiring, panel_binding).</li>
+    <li><strong>Constraints and locked rungs:</strong> enforce allowed instructions, maximum rung count, locked rungs and locked wiring hardware.</li>
+    <li><strong>Backup and restore:</strong> full Moodle backup and restore support.</li>
     <li><strong>Languages:</strong> English, Serbian Latin and Serbian Cyrillic.</li>
   </ul>
 
@@ -35,7 +36,7 @@
   <hr>
   <p><strong>Requirements and privacy</strong></p>
   <ul>
-    <li>Moodle 4.5 to 5.3 with the PLCLab filter (filter_plclab) installed.</li>
+    <li>Moodle 4.5 to 5.3 with the PLCLab filter (filter_plclab 1.0.0) installed.</li>
     <li>The plugin stores no personal data beyond the core question engine.</li>
   </ul>
 </div>

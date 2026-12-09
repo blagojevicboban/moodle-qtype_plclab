@@ -1,10 +1,21 @@
 # moodle-qtype_plclab
 
 Question type of the PLCLab family (programmable logic controller simulator for Moodle). The student writes, completes
-or repairs a ladder program; the server runs it and grades it by weighted checks. Requires `filter_plclab`.
+or repairs a ladder program, wires PLC hardware terminals or binds HMI panel elements; the PHP server re-executes the
+submission and computes the official grade. Requires `filter_plclab`.
 
-Status: phase C (0.4.0, alpha). The server runs the submitted program over the scenarios of the checks (`output_at`,
-`timing`, `counter_value`, `register_value`) and scores by the weights of the passed checks; constraints of the starting program are enforced. See `docs/moodle-plclab/PLAN-00-plclab.md` in the
-codelabedu workspace.
+**Release:** `1.0.0` (stable, Moodle 4.5 to 5.3).
+
+## Check types
+
+- `output_at`, `timing`, `counter_value`, `register_value`, `scenario`: open-loop time scripts over bit tags, word
+  tags, timers (`NAME.ET`) and counters (`NAME.CV`).
+- `closed_loop`: couples the submitted program to any of the 7 fixed-point process models (`tank`, `parking`, `traffic`,
+  `packing`, `garage`, `heater`, `conveyor`) and verifies scan-by-scan invariants and time-point expectations.
+- `wiring`: locks the template PLC and field devices and grades point-to-point hardware wiring rules (24 VDC / 230 VAC,
+  PNP/NPN, relay/transistor, 0-10 V and 4-20 mA).
+- `panel_binding`: verifies required HMI panel elements and tag bindings.
+
+All golden cases in `tests/fixtures/` are shared with `filter_plclab` and verified by PHPUnit (`qtype_plclab_testsuite`).
 
 License: GNU GPL v3 or later.
