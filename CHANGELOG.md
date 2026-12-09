@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-12-09 (alpha)
+- New check types: `timing` (a tag or an output of a timer or counter takes a value at a time, within a tolerance
+  of one scan or the given milliseconds) and `counter_value` (the count of a counter at given times). `output_at` can
+  now read function block outputs and the elapsed time NAME.ET and the count NAME.CV.
+- The program model and the engine know timers and counters (the twin of filter_plclab 0.3.0); all 59 golden cases
+  and the new scenarios run through the PHP engine.
+
 ## 0.2.0 - 2026-12-09 (alpha)
 - The question grades now: the PHP engine (`classes/local/engine.php`, `scenario.php`) runs the submitted program over
   the scenarios of the checks and the score is the sum of the weights of the passed checks.

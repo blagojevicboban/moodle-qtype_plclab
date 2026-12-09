@@ -34,7 +34,7 @@ namespace qtype_plclab\local;
  */
 class verifier {
     /** Check types of the current phase. */
-    public const CHECK_TYPES = ['output_at'];
+    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value'];
 
     /** Largest number of checks in one question. */
     public const MAX_CHECKS = 30;
@@ -65,7 +65,14 @@ class verifier {
             if (isset($check['label']) && !is_string($check['label'])) {
                 return ['key' => 'error_checks', 'a' => $where . 'label'];
             }
-            $problem = self::validate_output_at($check, $program);
+            $problem = self::validate_scenario_part($check, $program);
+            if ($problem === null) {
+                $problem = match ($check['type']) {
+                    'output_at' => self::validate_output_at($check, $program),
+                    'timing' => self::validate_timing($check, $program),
+                    default => self::validate_counter_value($check, $program),
+                };
+            }
             if ($problem !== null) {
                 return ['key' => 'error_checks', 'a' => $where . $problem];
             }
@@ -74,21 +81,98 @@ class verifier {
     }
 
     /**
-     * Validate an output_at check: a scenario and the expected tag values at given times.
+     * Validate the scenario of a check.
+     *
+     * @param array $check the check
+     * @param array|null $program the valid start program, or null when it is not known
+     * @return string|null
+     */
+    private static function validate_scenario_part(array $check, ?array $program): ?string {
+        if ($program !== null) {
+            return scenario::validate($program, $check['scenario'] ?? null);
+        }
+        return !isset($check['scenario']) || !is_array($check['scenario']) ? 'scenario' : null;
+    }
+
+    /**
+     * The names a check may read in a program: tags, block outputs, and NAME.ET (timers) and NAME.CV (counters).
+     *
+     * @param array $program a valid program
+     * @return array name => true
+     */
+    private static function readable_names(array $program): array {
+        $names = array_fill_keys(array_column($program['tags'], 'name'), true);
+        foreach ($program['blocks'] ?? [] as $block) {
+            $names[$block['name']] = true;
+            $suffix = program::BLOCK_TYPES[$block['type']] === 'timer' ? '.ET' : '.CV';
+            $names[$block['name'] . $suffix] = true;
+        }
+        return $names;
+    }
+
+    /**
+     * Validate a timing check: a tag takes a value at a time, within a tolerance.
+     *
+     * @param array $check the check
+     * @param array|null $program the valid start program, or null when it is not known
+     * @return string|null
+     */
+    private static function validate_timing(array $check, ?array $program): ?string {
+        if (!is_string($check['tag'] ?? null) || !in_array($check['value'] ?? null, [0, 1], true)) {
+            return 'tag';
+        }
+        if (!is_int($check['at'] ?? null) || $check['at'] < 0) {
+            return 'at';
+        }
+        if (array_key_exists('tolerance', $check) && !(is_int($check['tolerance']) && $check['tolerance'] >= 0)) {
+            return 'tolerance';
+        }
+        if ($program !== null && !isset(self::readable_names($program)[$check['tag']])) {
+            return 'tag ' . $check['tag'];
+        }
+        return null;
+    }
+
+    /**
+     * Validate a counter_value check: the counts of counters at given times.
+     *
+     * @param array $check the check
+     * @param array|null $program the valid start program, or null when it is not known
+     * @return string|null
+     */
+    private static function validate_counter_value(array $check, ?array $program): ?string {
+        $expected = $check['expect'] ?? null;
+        if (!is_array($expected) || $expected === [] || !array_is_list($expected)) {
+            return 'expect';
+        }
+        $counters = [];
+        foreach ($program['blocks'] ?? [] as $block) {
+            if (program::BLOCK_TYPES[$block['type']] === 'counter') {
+                $counters[$block['name']] = true;
+            }
+        }
+        foreach ($expected as $j => $expect) {
+            if (
+                !is_array($expect) || !is_int($expect['t'] ?? null) || $expect['t'] < 0 || !is_string($expect['counter'] ?? null) ||
+                    !is_int($expect['value'] ?? null) || $expect['value'] < 0 || $expect['value'] > program::MAX_COUNT
+            ) {
+                return 'expect ' . ($j + 1);
+            }
+            if ($program !== null && !isset($counters[$expect['counter']])) {
+                return 'expect counter ' . $expect['counter'];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Validate an output_at check: the expected tag values at given times.
      *
      * @param array $check the check
      * @param array|null $program the valid start program, or null when it is not known
      * @return string|null
      */
     private static function validate_output_at(array $check, ?array $program): ?string {
-        if ($program !== null) {
-            $problem = scenario::validate($program, $check['scenario'] ?? null);
-            if ($problem !== null) {
-                return $problem;
-            }
-        } else if (!isset($check['scenario']) || !is_array($check['scenario'])) {
-            return 'scenario';
-        }
         $expected = $check['expect'] ?? null;
         if (!is_array($expected) || $expected === [] || !array_is_list($expected)) {
             return 'expect';
@@ -100,7 +184,7 @@ class verifier {
             ) {
                 return 'expect ' . ($j + 1);
             }
-            if ($program !== null && !in_array($expect['tag'], array_column($program['tags'], 'name'), true)) {
+            if ($program !== null && !isset(self::readable_names($program)[$expect['tag']])) {
                 return 'expect tag ' . $expect['tag'];
             }
         }
@@ -204,6 +288,33 @@ class verifier {
     }
 
     /**
+     * Run a timing check: the tag has the value at the time plus the tolerance, and had not yet before the window.
+     * The tolerance is one scan when the check does not give one.
+     *
+     * @param array $check the check
+     * @param array $run result of scenario::run()
+     * @param array $result the result array to fill
+     * @return array the result
+     */
+    private static function run_timing(array $check, array $run, array $result): array {
+        $tolerance = $check['tolerance'] ?? $run['scanms'];
+        $late = $check['at'] + $tolerance;
+        $actual = scenario::value_at($run, $late, $check['tag']);
+        if ($actual !== $check['value']) {
+            $result['detail'] = ['t' => $late, 'tag' => $check['tag'], 'expected' => $check['value'], 'actual' => $actual];
+            return $result;
+        }
+        $early = $check['at'] - $tolerance - $run['scanms'];
+        $before = $early >= 0 ? scenario::value_at($run, $early, $check['tag']) : null;
+        if ($before === $check['value']) {
+            $result['detail'] = ['t' => $early, 'tag' => $check['tag'], 'expected' => 1 - $check['value'], 'actual' => $before];
+            return $result;
+        }
+        $result['passed'] = true;
+        return $result;
+    }
+
+    /**
      * Run one check on a valid submitted program.
      *
      * @param array $program the submitted program
@@ -218,7 +329,13 @@ class verifier {
             return $result;
         }
         $run = scenario::run($program, $check['scenario']);
+        if ($check['type'] === 'timing') {
+            return self::run_timing($check, $run, $result);
+        }
         foreach ($check['expect'] as $expect) {
+            if ($check['type'] === 'counter_value') {
+                $expect['tag'] = $expect['counter'] . '.CV';
+            }
             $actual = scenario::value_at($run, $expect['t'], $expect['tag']);
             if ($actual !== $expect['value']) {
                 $result['detail'] = [

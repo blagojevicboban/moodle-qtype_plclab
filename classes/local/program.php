@@ -42,7 +42,30 @@ class program {
     public const LEAVES = [
         'no' => 'contact', 'nc' => 'contact', 'p' => 'contact', 'n' => 'contact',
         'coil' => 'coil', 'ncoil' => 'coil', 'set' => 'coil', 'reset' => 'coil',
+        'ton' => 'timer', 'tof' => 'timer', 'tp' => 'timer', 'tonoff' => 'timer', 'blink' => 'timer',
+        'ctu' => 'counter', 'ctd' => 'counter', 'cres' => 'counter',
     ];
+
+    /** Block types: type => role. */
+    public const BLOCK_TYPES = [
+        'TON' => 'timer', 'TOF' => 'timer', 'TP' => 'timer', 'TONOFF' => 'timer', 'BLINK' => 'timer',
+        'CTU' => 'counter', 'CTD' => 'counter', 'CTUD' => 'counter',
+    ];
+
+    /** The block types an instruction of a function block may use. */
+    public const BLOCK_OF = [
+        'ton' => ['TON'], 'tof' => ['TOF'], 'tp' => ['TP'], 'tonoff' => ['TONOFF'], 'blink' => ['BLINK'],
+        'ctu' => ['CTU', 'CTUD'], 'ctd' => ['CTD', 'CTUD'], 'cres' => ['CTU', 'CTD', 'CTUD'],
+    ];
+
+    /** Largest number of function blocks. */
+    public const MAX_BLOCKS = 32;
+
+    /** Largest time preset in milliseconds. */
+    public const MAX_TIME_MS = 3600000;
+
+    /** Largest counter value. */
+    public const MAX_COUNT = 32767;
 
     /**
      * Validate a decoded program.
@@ -77,17 +100,68 @@ class program {
             $addresses[$addr] = true;
             $names[$name] = $addr;
         }
+        $blocks = self::validate_blocks($program['blocks'] ?? null, array_key_exists('blocks', $program), $names);
+        if (is_string($blocks)) {
+            return $blocks;
+        }
         $constraints = self::validate_constraints($program['constraints'] ?? null, array_key_exists('constraints', $program));
         if ($constraints !== null) {
             return $constraints;
         }
+        $used = [];
         foreach (array_values($program['rungs']) as $i => $rung) {
-            $problem = self::validate_node(is_array($rung) ? ($rung['logic'] ?? null) : null, $names, 0);
+            $problem = self::validate_node(is_array($rung) ? ($rung['logic'] ?? null) : null, $names, $blocks, $used, 0);
             if ($problem !== null) {
                 return 'rung ' . ($i + 1) . ': ' . $problem;
             }
         }
         return null;
+    }
+
+    /**
+     * Validate the optional list of function blocks.
+     *
+     * @param mixed $list program blocks
+     * @param bool $present whether the key exists
+     * @param array $names tag names (a block may not reuse one)
+     * @return array|string the blocks by name, or a short description of the problem
+     */
+    private static function validate_blocks($list, bool $present, array $names) {
+        $blocks = [];
+        if (!$present) {
+            return $blocks;
+        }
+        if (!is_array($list) || !array_is_list($list) || count($list) > self::MAX_BLOCKS) {
+            return 'blocks';
+        }
+        foreach ($list as $block) {
+            $name = is_array($block) ? ($block['name'] ?? null) : null;
+            if (!is_string($name) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name)) {
+                return 'block name';
+            }
+            if (isset($names[$name]) || isset($blocks[$name])) {
+                return 'duplicate tag ' . $name;
+            }
+            $type = $block['type'] ?? null;
+            if (!is_string($type) || !array_key_exists($type, self::BLOCK_TYPES)) {
+                return 'block ' . $name;
+            }
+            $timer = self::BLOCK_TYPES[$type] === 'timer';
+            $limit = $timer ? self::MAX_TIME_MS : self::MAX_COUNT;
+            $minimum = $type === 'BLINK' ? 1 : 0;
+            $pt = $block['pt'] ?? null;
+            if (!is_int($pt) || $pt < $minimum || $pt > $limit) {
+                return 'block preset ' . $name;
+            }
+            if ($type === 'TONOFF' || $type === 'BLINK') {
+                $pt2 = $block['pt2'] ?? null;
+                if (!is_int($pt2) || $pt2 < $minimum || $pt2 > self::MAX_TIME_MS) {
+                    return 'block preset ' . $name;
+                }
+            }
+            $blocks[$name] = $block;
+        }
+        return $blocks;
     }
 
     /**
@@ -137,10 +211,12 @@ class program {
      *
      * @param mixed $node series, parallel or leaf
      * @param array $names known tag names with their addresses (name => address)
+     * @param array $blocks the function blocks by name
+     * @param array $used function block instructions seen so far (changed in place)
      * @param int $depth nesting depth
      * @return string|null
      */
-    private static function validate_node($node, array $names, int $depth): ?string {
+    private static function validate_node($node, array $names, array $blocks, array &$used, int $depth): ?string {
         if (!is_array($node) || $depth > 8 || count($node) !== 1) {
             return 'node';
         }
@@ -151,7 +227,7 @@ class program {
                 return $key;
             }
             foreach ($value as $child) {
-                $problem = self::validate_node($child, $names, $depth + 1);
+                $problem = self::validate_node($child, $names, $blocks, $used, $depth + 1);
                 if ($problem !== null) {
                     return $problem;
                 }
@@ -161,10 +237,30 @@ class program {
         if (!array_key_exists($key, self::LEAVES)) {
             return 'unknown instruction ' . $key;
         }
-        if (!is_string($value) || !isset($names[$value])) {
-            return 'unknown tag ' . (is_string($value) ? $value : '');
+        $role = self::LEAVES[$key];
+        if (!is_string($value)) {
+            return 'unknown tag ';
         }
-        if (self::LEAVES[$key] === 'coil' && $names[$value][0] === 'I') {
+        if ($role === 'timer' || $role === 'counter') {
+            if (!isset($blocks[$value])) {
+                return 'unknown block ' . $value;
+            }
+            if (!in_array($blocks[$value]['type'], self::BLOCK_OF[$key], true)) {
+                return 'wrong block ' . $value;
+            }
+            if (isset($used[$key . ':' . $value]) || ($role === 'timer' && isset($used['timer:' . $value]))) {
+                return 'block used twice ' . $value;
+            }
+            $used[$key . ':' . $value] = true;
+            if ($role === 'timer') {
+                $used['timer:' . $value] = true;
+            }
+            return null;
+        }
+        if (!isset($names[$value]) && !($role === 'contact' && isset($blocks[$value]))) {
+            return 'unknown tag ' . $value;
+        }
+        if ($role === 'coil' && $names[$value][0] === 'I') {
             return 'cannot write input ' . $value;
         }
         return null;

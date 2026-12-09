@@ -24,9 +24,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['check_counter_value'] = 'Counter values over time';
 $string['check_output_at'] = 'Output values over time';
+$string['check_timing'] = 'Timing of an output';
 $string['checks'] = 'Checks (JSON)';
-$string['checks_help'] = 'A JSON array of weighted checks that the server runs on the submitted program. Each check is {"type": "output_at", "label": "Starts", "weight": 1, "scenario": {"events": [{"t": 100, "set": {"START": 1}}], "duration": 500}, "expect": [{"t": 100, "tag": "MOTOR", "value": 1}]}. The scenario sets input tags at times in milliseconds of virtual time; each expectation is the value of a tag after the scan that starts at the time t. The score is the sum of the weights of the passed checks divided by the sum of all weights.';
+$string['checks_help'] = 'A JSON array of weighted checks that the server runs on the submitted program. An output_at check is {"type": "output_at", "label": "Starts", "weight": 1, "scenario": {"events": [{"t": 100, "set": {"START": 1}}], "duration": 500}, "expect": [{"t": 100, "tag": "MOTOR", "value": 1}]}. The scenario sets input tags at times in milliseconds of virtual time; each expectation is the value of a tag (or of a timer or counter output, or NAME.ET for the elapsed time and NAME.CV for the count) after the scan that starts at the time t. A timing check is {"type": "timing", "scenario": {...}, "tag": "MOTOR", "value": 1, "at": 3100, "tolerance": 10}: the tag must take the value at the time at, within the tolerance in milliseconds (one scan when it is missing). A counter_value check has expectations {"t": 300, "counter": "C1", "value": 2}. The score is the sum of the weights of the passed checks divided by the sum of all weights.';
 $string['error_answer_size'] = 'The answer is too large.';
 $string['error_checks'] = 'The checks are not valid: {$a}';
 $string['error_constraint'] = 'The program breaks a rule of the exercise: {$a}';

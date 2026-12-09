@@ -3673,6 +3673,2053 @@
      }
     }
    ]
+  },
+  {
+   "id": "ton_delay",
+   "title": "On-delay timer",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 30
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 10
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 20
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1": 1,
+      "T1.ET": 30
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 30
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0,
+      "T1": 0,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0,
+      "T1.ET": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "ton_short_input",
+   "title": "An input that ends too early restarts the on-delay",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 30
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "T1.ET": 10
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "T1.ET": 0,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "T1.ET": 10,
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "T1.ET": 20,
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "T1.ET": 30,
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ton_zero_preset",
+   "title": "An on-delay of 0 ms passes at once",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 0
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "ton_scan_rounding",
+   "title": "The delay is rounded up to whole scans (scan time 20 ms, preset 50 ms)",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 20
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 50
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 20
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 40
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "tof_delay",
+   "title": "Off-delay timer",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "tof": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TOF",
+      "pt": 20
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 10
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 20
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 20
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "tof_retrigger",
+   "title": "The input comes back before the off-delay ends",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "tof": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TOF",
+      "pt": 30
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 10
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 10
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 20
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "tp_pulse",
+   "title": "Pulse timer: a pulse of fixed length on a rising edge",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "tp": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TP",
+      "pt": 30
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 10
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "T1.ET": 20
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 30
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 30
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "tp_not_retriggerable",
+   "title": "A new rising edge during the pulse is ignored",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "tp": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TP",
+      "pt": 30
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 10
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "T1.ET": 20
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "T1.ET": 30
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "tonoff_delays",
+   "title": "Delay on and delay off in one block",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "tonoff": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TONOFF",
+      "pt": 20,
+      "pt2": 30
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "blink_flasher",
+   "title": "Pulse generator: on for 20 ms, off for 30 ms while enabled",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "blink": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "BLINK",
+      "pt": 20,
+      "pt2": 30
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "timer_output_edge",
+   "title": "An edge contact on a timer output gives a one scan pulse",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "PULSE",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "T1"
+        },
+        {
+         "coil": "PULSE"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 20
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "PULSE": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "PULSE": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "PULSE": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "PULSE": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "PULSE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "timer_in_branch",
+   "title": "A timer inside a branch is evaluated in every scan",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "series": [
+            {
+             "no": "A"
+            },
+            {
+             "ton": "T1"
+            }
+           ]
+          },
+          {
+           "no": "B"
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 20
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0,
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctu_count",
+   "title": "Up counter with reset",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "CLK",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "RST",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "CLK"
+        },
+        {
+         "ctu": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "C1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "RST"
+        },
+        {
+         "cres": "C1"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTU",
+      "pt": 3
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "C1.CV": 0,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 2,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 2
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 3,
+      "C1": 1,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 3,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 4,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "RST": 1,
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 0,
+      "C1": 0,
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "C1.CV": 0,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "RST": 0,
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 1,
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctu_reset_wins",
+   "title": "Reset placed after the counter wins in the same scan",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "CLK",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "RST",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "CLK"
+        },
+        {
+         "ctu": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "RST"
+        },
+        {
+         "cres": "C1"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTU",
+      "pt": 2
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 0,
+      "RST": 1
+     },
+     "out": {
+      "C1.CV": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 0
+     }
+    },
+    {
+     "in": {
+      "RST": 0,
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctd_count",
+   "title": "Down counter loads its preset and counts down to zero",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "CLK",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "LOAD",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "CLK"
+        },
+        {
+         "ctd": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "LOAD"
+        },
+        {
+         "cres": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "C1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTD",
+      "pt": 3
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "C1.CV": 3,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 2,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 2
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 0,
+      "C1": 1,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 0,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 0,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "LOAD": 1,
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 3,
+      "C1": 0,
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctud_parking",
+   "title": "Up-down counter: cars in and out",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "UP",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "DOWN",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "RST",
+      "addr": "I0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "FULL",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "UP"
+        },
+        {
+         "ctu": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "DOWN"
+        },
+        {
+         "ctd": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "RST"
+        },
+        {
+         "cres": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "C1"
+        },
+        {
+         "coil": "FULL"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTUD",
+      "pt": 2
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "UP": 1
+     },
+     "out": {
+      "C1.CV": 1,
+      "FULL": 0
+     }
+    },
+    {
+     "in": {
+      "UP": 0
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "UP": 1
+     },
+     "out": {
+      "C1.CV": 2,
+      "FULL": 1
+     }
+    },
+    {
+     "in": {
+      "UP": 0
+     },
+     "out": {
+      "C1.CV": 2,
+      "FULL": 1
+     }
+    },
+    {
+     "in": {
+      "DOWN": 1
+     },
+     "out": {
+      "C1.CV": 1,
+      "FULL": 0
+     }
+    },
+    {
+     "in": {
+      "DOWN": 0
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "DOWN": 1
+     },
+     "out": {
+      "C1.CV": 0
+     }
+    },
+    {
+     "in": {
+      "DOWN": 0
+     },
+     "out": {
+      "C1.CV": 0
+     }
+    },
+    {
+     "in": {
+      "DOWN": 1
+     },
+     "out": {
+      "C1.CV": 0,
+      "FULL": 0
+     }
+    },
+    {
+     "in": {
+      "DOWN": 0,
+      "UP": 1
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "UP": 0,
+      "RST": 1
+     },
+     "out": {
+      "C1.CV": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctu_first_scan_counts",
+   "title": "Power at the first scan counts as an edge",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ctu": "C1"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTU",
+      "pt": 5
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "C1.CV": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "C1.CV": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "counter_contact_edge",
+   "title": "A rising edge on a counter output",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "CLK",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "PULSE",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "CLK"
+        },
+        {
+         "ctu": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "C1"
+        },
+        {
+         "coil": "PULSE"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTU",
+      "pt": 2
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "PULSE": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "PULSE": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "PULSE": 1
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "PULSE": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "PULSE": 0
+     }
+    }
+   ]
   }
  ],
  "scenarios": [
@@ -4037,6 +6084,325 @@
      "t": 50,
      "tag": "Q",
      "value": 1
+    }
+   ]
+  },
+  {
+   "id": "scenario_ton_3s",
+   "title": "An on-delay of 3 seconds",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "START"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 3000
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 100,
+      "set": {
+       "START": 1
+      }
+     }
+    ],
+    "duration": 4000
+   },
+   "expect": [
+    {
+     "t": 100,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 3090,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 3100,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 4000,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 3090,
+     "tag": "T1.ET",
+     "value": 2990
+    },
+    {
+     "t": 3100,
+     "tag": "T1.ET",
+     "value": 3000
+    }
+   ]
+  },
+  {
+   "id": "scenario_ton_interrupted",
+   "title": "The input drops before the delay ends",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "START"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "T1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 3000
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 0,
+      "set": {
+       "START": 1
+      }
+     },
+     {
+      "t": 2000,
+      "set": {
+       "START": 0
+      }
+     },
+     {
+      "t": 2100,
+      "set": {
+       "START": 1
+      }
+     }
+    ],
+    "duration": 6000
+   },
+   "expect": [
+    {
+     "t": 2000,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 2090,
+     "tag": "T1.ET",
+     "value": 0
+    },
+    {
+     "t": 5090,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 5100,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 5100,
+     "tag": "T1.ET",
+     "value": 3000
+    }
+   ]
+  },
+  {
+   "id": "scenario_counter",
+   "title": "Counting button presses",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "BTN",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "BTN"
+        },
+        {
+         "ctu": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "C1"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTU",
+      "pt": 2
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 100,
+      "set": {
+       "BTN": 1
+      }
+     },
+     {
+      "t": 120,
+      "set": {
+       "BTN": 0
+      }
+     },
+     {
+      "t": 200,
+      "set": {
+       "BTN": 1
+      }
+     },
+     {
+      "t": 220,
+      "set": {
+       "BTN": 0
+      }
+     }
+    ],
+    "duration": 300
+   },
+   "expect": [
+    {
+     "t": 90,
+     "tag": "C1.CV",
+     "value": 0
+    },
+    {
+     "t": 100,
+     "tag": "C1.CV",
+     "value": 1
+    },
+    {
+     "t": 190,
+     "tag": "C1.CV",
+     "value": 1
+    },
+    {
+     "t": 200,
+     "tag": "C1.CV",
+     "value": 2
+    },
+    {
+     "t": 200,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 300,
+     "tag": "C1.CV",
+     "value": 2
     }
    ]
   }

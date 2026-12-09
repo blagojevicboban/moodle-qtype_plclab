@@ -204,4 +204,112 @@ final class verifier_test extends \advanced_testcase {
         $bad[0]['expect'] = [];
         $this->assertSame('check 1: expect', verifier::validate_checks($bad, $start)['a']);
     }
+
+    /**
+     * A program with an on-delay timer of 3 seconds and an up counter.
+     *
+     * @return array
+     */
+    private function timed(): array {
+        return [
+            'schema' => 'plclab-v1',
+            'meta' => ['scanMs' => 10],
+            'tags' => [
+                ['name' => 'START', 'addr' => 'I0.0', 'type' => 'BOOL'],
+                ['name' => 'BTN', 'addr' => 'I0.1', 'type' => 'BOOL'],
+                ['name' => 'Q', 'addr' => 'Q0.0', 'type' => 'BOOL'],
+            ],
+            'blocks' => [['name' => 'T1', 'type' => 'TON', 'pt' => 3000], ['name' => 'C1', 'type' => 'CTU', 'pt' => 2]],
+            'rungs' => [
+                ['logic' => ['series' => [['no' => 'START'], ['ton' => 'T1']]]],
+                ['logic' => ['series' => [['no' => 'T1'], ['coil' => 'Q']]]],
+                ['logic' => ['series' => [['p' => 'BTN'], ['ctu' => 'C1']]]],
+            ],
+        ];
+    }
+
+    /**
+     * Function blocks are validated like in JavaScript.
+     */
+    public function test_blocks_validation(): void {
+        $program = $this->timed();
+        $this->assertNull(program::validate($program));
+        $bad = $program;
+        $bad['blocks'][0]['pt'] = -1;
+        $this->assertSame('block preset T1', program::validate($bad));
+        $bad = $program;
+        $bad['blocks'][] = ['name' => 'START', 'type' => 'TON', 'pt' => 10];
+        $this->assertSame('duplicate tag START', program::validate($bad));
+        $bad = $program;
+        $bad['blocks'][0]['type'] = 'XYZ';
+        $this->assertSame('block T1', program::validate($bad));
+        $bad = $program;
+        $bad['rungs'][0]['logic']['series'][1] = ['tof' => 'T1'];
+        $this->assertSame('rung 1: wrong block T1', program::validate($bad));
+        $bad = $program;
+        $bad['rungs'][0]['logic']['series'][1] = ['ton' => 'NOPE'];
+        $this->assertSame('rung 1: unknown block NOPE', program::validate($bad));
+        $bad = $program;
+        $bad['rungs'][] = ['logic' => ['series' => [['no' => 'START'], ['ton' => 'T1']]]];
+        $this->assertSame('rung 4: block used twice T1', program::validate($bad));
+        $bad = $program;
+        $bad['rungs'][1]['logic']['series'][1] = ['coil' => 'T1'];
+        $this->assertSame('rung 2: unknown tag T1', program::validate($bad));
+        $bad = $program;
+        $bad['blocks'][] = ['name' => 'B1', 'type' => 'BLINK', 'pt' => 0, 'pt2' => 10];
+        $this->assertSame('block preset B1', program::validate($bad));
+    }
+
+    /**
+     * The timing and counter_value checks grade a program over a time script.
+     */
+    public function test_timing_and_counter_checks(): void {
+        $start = $this->timed();
+        $scenario = ['events' => [['t' => 100, 'set' => ['START' => 1]]], 'duration' => 4000];
+        $counts = ['events' => [
+            ['t' => 100, 'set' => ['BTN' => 1]], ['t' => 120, 'set' => ['BTN' => 0]],
+            ['t' => 200, 'set' => ['BTN' => 1]],
+        ], 'duration' => 300];
+        $checks = [
+            ['type' => 'timing', 'label' => 'On-delay', 'scenario' => $scenario, 'tag' => 'Q', 'value' => 1, 'at' => 3100],
+            ['type' => 'timing', 'scenario' => $scenario, 'tag' => 'Q', 'value' => 1, 'at' => 3100, 'tolerance' => 0],
+            ['type' => 'counter_value', 'scenario' => $counts, 'expect' => [
+                ['t' => 100, 'counter' => 'C1', 'value' => 1], ['t' => 300, 'counter' => 'C1', 'value' => 2],
+            ]],
+            ['type' => 'output_at', 'scenario' => $scenario, 'expect' => [
+                ['t' => 3090, 'tag' => 'T1', 'value' => 0], ['t' => 3100, 'tag' => 'T1', 'value' => 1],
+            ]],
+        ];
+        $this->assertNull(verifier::validate_checks($checks, $start));
+        $report = verifier::grade($start, $checks, json_encode($start));
+        $this->assertNull($report['error']);
+        $this->assertSame(1.0, $report['fraction']);
+        // A delay of 2 seconds fails the timing check, because Q already rises before the window.
+        $fast = $start;
+        $fast['blocks'][0]['pt'] = 2000;
+        $report = verifier::grade($start, $checks, json_encode($fast));
+        $this->assertFalse($report['results'][0]['passed']);
+        $this->assertSame(3080, $report['results'][0]['detail']['t']);
+        $this->assertSame(1, $report['results'][0]['detail']['actual']);
+        $this->assertSame(0.25, $report['fraction']);
+        // A delay of 4 seconds is too late.
+        $slow = $start;
+        $slow['blocks'][0]['pt'] = 4000;
+        $report = verifier::grade($start, $checks, json_encode($slow));
+        $this->assertFalse($report['results'][0]['passed']);
+        $this->assertSame(0, $report['results'][0]['detail']['actual']);
+        // Check definitions are validated.
+        $bad = $checks;
+        $bad[0]['at'] = -5;
+        $this->assertSame('check 1: at', verifier::validate_checks($bad, $start)['a']);
+        $bad = $checks;
+        $bad[0]['tag'] = 'NOPE';
+        $this->assertSame('check 1: tag NOPE', verifier::validate_checks($bad, $start)['a']);
+        $bad = $checks;
+        $bad[2]['expect'][0]['counter'] = 'T1';
+        $this->assertSame('check 3: expect counter T1', verifier::validate_checks($bad, $start)['a']);
+        $bad = $checks;
+        $bad[3]['expect'][0]['tag'] = 'T1.ET';
+        $this->assertNull(verifier::validate_checks($bad, $start));
+    }
 }
