@@ -26,7 +26,7 @@
 namespace qtype_plclab\local;
 
 /**
- * A scenario is ['events' => [['t' => int, 'set' => [tag => 0|1]]], 'duration' => int].
+ * A scenario is ['events' => [['t' => int, 'set' => [tag => 0|1 or 0..4095 for a word]]], 'duration' => int].
  *
  * @package    qtype_plclab
  * @copyright  2026 Boban Blagojević
@@ -50,7 +50,7 @@ class scenario {
         $inputs = [];
         foreach ($program['tags'] as $tag) {
             if ($tag['addr'][0] === 'I') {
-                $inputs[$tag['name']] = true;
+                $inputs[$tag['name']] = program::is_word_addr($tag['addr']) ? 'word' : 'bit';
             }
         }
         foreach (array_values($scenario['events']) as $i => $event) {
@@ -64,7 +64,9 @@ class scenario {
                 if (!isset($inputs[$name])) {
                     return 'scenario tag ' . $name;
                 }
-                if ($value !== 0 && $value !== 1) {
+                $fits = $inputs[$name] === 'word' ?
+                    is_int($value) && $value >= 0 && $value <= program::ANALOG_MAX : ($value === 0 || $value === 1);
+                if (!$fits) {
                     return 'scenario value ' . $name;
                 }
             }

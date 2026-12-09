@@ -44,7 +44,24 @@ class program {
         'coil' => 'coil', 'ncoil' => 'coil', 'set' => 'coil', 'reset' => 'coil',
         'ton' => 'timer', 'tof' => 'timer', 'tp' => 'timer', 'tonoff' => 'timer', 'blink' => 'timer',
         'ctu' => 'counter', 'ctd' => 'counter', 'cres' => 'counter',
+        'eq' => 'compare', 'ne' => 'compare', 'gt' => 'compare', 'ge' => 'compare', 'lt' => 'compare', 'le' => 'compare',
+        'add' => 'math', 'sub' => 'math', 'mul' => 'math', 'div' => 'math', 'mod' => 'math',
+        'mov' => 'move', 'scale' => 'scale',
     ];
+
+    /** Operand slots of the word instructions by role. The value of such a leaf is the list of its operands. */
+    public const WORD_SLOTS = [
+        'compare' => ['a', 'b'],
+        'math' => ['a', 'b', 'dest'],
+        'move' => ['src', 'dest'],
+        'scale' => ['src', 'dest', 'inlo', 'inhi', 'outlo', 'outhi'],
+    ];
+
+    /** Largest literal operand (it covers the elapsed time of a timer, up to an hour in ms). */
+    public const LITERAL_MAX = 3600000;
+
+    /** Largest value of the analogue input words. */
+    public const ANALOG_MAX = 4095;
 
     /** Block types: type => role. */
     public const BLOCK_TYPES = [
@@ -91,7 +108,9 @@ class program {
                 return 'duplicate tag ' . $name;
             }
             $addr = $tag['addr'] ?? null;
-            if (($tag['type'] ?? null) !== 'BOOL' || !is_string($addr) || !preg_match('/^[IQM]\d+\.[0-7]$/', $addr)) {
+            $type = $tag['type'] ?? null;
+            $pattern = $type === 'BOOL' ? '/^[IQM]\d+\.[0-7]$/' : ($type === 'INT' ? '/^(?:IW|QW|MW)\d+$/' : null);
+            if ($pattern === null || !is_string($addr) || !preg_match($pattern, $addr)) {
                 return 'tag ' . $name;
             }
             if (isset($addresses[$addr])) {
@@ -238,6 +257,9 @@ class program {
             return 'unknown instruction ' . $key;
         }
         $role = self::LEAVES[$key];
+        if (isset(self::WORD_SLOTS[$role])) {
+            return self::validate_words($key, $value, $names, $blocks);
+        }
         if (!is_string($value)) {
             return 'unknown tag ';
         }
@@ -260,8 +282,60 @@ class program {
         if (!isset($names[$value]) && !($role === 'contact' && isset($blocks[$value]))) {
             return 'unknown tag ' . $value;
         }
+        if (isset($names[$value]) && self::is_word_addr($names[$value])) {
+            return 'not a bit tag ' . $value;
+        }
         if ($role === 'coil' && $names[$value][0] === 'I') {
             return 'cannot write input ' . $value;
+        }
+        return null;
+    }
+
+    /**
+     * Whether an address is a word address (IW, QW, MW).
+     *
+     * @param string $addr address
+     * @return bool
+     */
+    public static function is_word_addr(string $addr): bool {
+        return $addr[1] === 'W';
+    }
+
+    /**
+     * Validate the operands of a word instruction: a literal, an INT tag, or NAME.ET / NAME.CV of a block. The
+     * destination must be an INT tag that is not an input word.
+     *
+     * @param string $key instruction
+     * @param mixed $operands the operand list
+     * @param array $names tag names with their addresses
+     * @param array $blocks the function blocks by name
+     * @return string|null
+     */
+    private static function validate_words(string $key, $operands, array $names, array $blocks): ?string {
+        $slots = self::WORD_SLOTS[self::LEAVES[$key]];
+        if (!is_array($operands) || !array_is_list($operands) || count($operands) !== count($slots)) {
+            return 'operands ' . $key;
+        }
+        foreach ($slots as $i => $slot) {
+            $op = $operands[$i];
+            $dest = $slot === 'dest';
+            if (is_int($op) && !$dest && abs($op) <= self::LITERAL_MAX) {
+                continue;
+            }
+            if (!is_string($op)) {
+                return 'operand ' . $slot;
+            }
+            $addr = $names[$op] ?? null;
+            if ($addr !== null && self::is_word_addr($addr) && !($dest && $addr[0] === 'I')) {
+                continue;
+            }
+            if (!$dest && preg_match('/^(.+)\.(ET|CV)$/', $op, $field) && isset($blocks[$field[1]])) {
+                $role = self::BLOCK_TYPES[$blocks[$field[1]]['type']];
+                if ($role === ($field[2] === 'ET' ? 'timer' : 'counter')) {
+                    continue;
+                }
+            }
+            return ($dest && $addr !== null ? 'cannot write ' : 'unknown operand ') . $op;
         }
         return null;
     }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 - 2026-12-10 (alpha)
+- New check type `register_value`: the integer value of a word tag (or NAME.ET, NAME.CV) at given times. A scenario may
+  set an analogue input word (IW) to 0 to 4095.
+- The program model and the engine know word tags, comparisons, arithmetic, MOV and SCALE (the twin of filter_plclab 0.4.0);
+  all 77 golden cases and 9 scenarios run through the PHP engine, which gives the same value as the JavaScript engine for
+  wrap-around, truncation toward zero, division by zero and SCALE.
+- Not yet: the question kind "what is the register after N scans" with a typed answer and no simulator (TODO of the filter).
+
 ## 0.3.0 - 2026-12-09 (alpha)
 - New check types: `timing` (a tag or an output of a timer or counter takes a value at a time, within a tolerance
   of one scan or the given milliseconds) and `counter_value` (the count of a counter at given times). `output_at` can

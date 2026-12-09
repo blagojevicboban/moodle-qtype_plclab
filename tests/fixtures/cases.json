@@ -5720,6 +5720,1626 @@
      }
     }
    ]
+  },
+  {
+   "id": "word_mov_literal",
+   "title": "MOV copies a literal while power flows",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "mov": [
+          42,
+          "R"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "R": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "R": 42
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "R": 42
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_add_every_scan",
+   "title": "ADD runs in every scan while power flows",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "add": [
+          "R",
+          5,
+          "R"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "R": 5
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "R": 10
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "R": 10
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "R": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_sub_negative",
+   "title": "SUB gives a negative result",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "sub": [
+          3,
+          10,
+          "R"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "R": -7
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_mul_wraps",
+   "title": "MUL wraps around at 16 bit",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "mul": [
+          200,
+          200,
+          "R"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "R": -25536
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_add_overflow",
+   "title": "ADD wraps from 32767 to -32768",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "mov": [
+          32767,
+          "R"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "B"
+        },
+        {
+         "add": [
+          "R",
+          1,
+          "R"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "R": 32767
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "R": 32767
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "R": -32768
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_div_mod_truncate",
+   "title": "DIV and MOD truncate toward zero",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q1",
+      "addr": "MW0",
+      "type": "INT"
+     },
+     {
+      "name": "R1",
+      "addr": "MW1",
+      "type": "INT"
+     },
+     {
+      "name": "Q2",
+      "addr": "MW2",
+      "type": "INT"
+     },
+     {
+      "name": "R2",
+      "addr": "MW3",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "div": [
+          -7,
+          2,
+          "Q1"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "mod": [
+          -7,
+          2,
+          "R1"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "div": [
+          7,
+          2,
+          "Q2"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "mod": [
+          7,
+          -2,
+          "R2"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q1": -3,
+      "R1": -1,
+      "Q2": 3,
+      "R2": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_div_by_zero",
+   "title": "Division by zero writes nothing and stops the power",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "OK",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     },
+     {
+      "name": "Z",
+      "addr": "MW1",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "mov": [
+          9,
+          "R"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "div": [
+          100,
+          "Z",
+          "R"
+         ]
+        },
+        {
+         "coil": "OK"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "B"
+        },
+        {
+         "mov": [
+          5,
+          "Z"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "R": 9,
+      "OK": 0,
+      "Z": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "R": 9,
+      "OK": 0,
+      "Z": 5
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "R": 20,
+      "OK": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_compare_equal",
+   "title": "Comparisons with the input word equal to 10",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "EQ",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "NE",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "GT",
+      "addr": "Q0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "GE",
+      "addr": "Q0.3",
+      "type": "BOOL"
+     },
+     {
+      "name": "LT",
+      "addr": "Q0.4",
+      "type": "BOOL"
+     },
+     {
+      "name": "LE",
+      "addr": "Q0.5",
+      "type": "BOOL"
+     },
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "eq": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "EQ"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ne": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "NE"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "gt": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "GT"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ge": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "GE"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "lt": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "LT"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "le": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "LE"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 10
+     },
+     "out": {
+      "EQ": 1,
+      "NE": 0,
+      "GT": 0,
+      "GE": 1,
+      "LT": 0,
+      "LE": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_compare_above",
+   "title": "Comparisons with the input word above 10",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "EQ",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "NE",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "GT",
+      "addr": "Q0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "GE",
+      "addr": "Q0.3",
+      "type": "BOOL"
+     },
+     {
+      "name": "LT",
+      "addr": "Q0.4",
+      "type": "BOOL"
+     },
+     {
+      "name": "LE",
+      "addr": "Q0.5",
+      "type": "BOOL"
+     },
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "eq": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "EQ"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ne": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "NE"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "gt": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "GT"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ge": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "GE"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "lt": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "LT"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "le": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "LE"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 11
+     },
+     "out": {
+      "EQ": 0,
+      "NE": 1,
+      "GT": 1,
+      "GE": 1,
+      "LT": 0,
+      "LE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_compare_below",
+   "title": "Comparisons with the input word below 10",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "EQ",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "NE",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "GT",
+      "addr": "Q0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "GE",
+      "addr": "Q0.3",
+      "type": "BOOL"
+     },
+     {
+      "name": "LT",
+      "addr": "Q0.4",
+      "type": "BOOL"
+     },
+     {
+      "name": "LE",
+      "addr": "Q0.5",
+      "type": "BOOL"
+     },
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "eq": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "EQ"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ne": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "NE"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "gt": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "GT"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ge": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "GE"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "lt": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "LT"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "le": [
+          "X",
+          10
+         ]
+        },
+        {
+         "coil": "LE"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 9
+     },
+     "out": {
+      "EQ": 0,
+      "NE": 1,
+      "GT": 0,
+      "GE": 0,
+      "LT": 1,
+      "LE": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_analog_limits",
+   "title": "The analogue input is limited to 0 to 4095",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     },
+     {
+      "name": "OUT",
+      "addr": "QW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "mov": [
+          "X",
+          "R"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "mov": [
+          "R",
+          "OUT"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 2000
+     },
+     "out": {
+      "R": 2000,
+      "OUT": 2000
+     }
+    },
+    {
+     "in": {
+      "X": 5000
+     },
+     "out": {
+      "R": 4095,
+      "OUT": 4095
+     }
+    },
+    {
+     "in": {
+      "X": -5
+     },
+     "out": {
+      "R": 0,
+      "OUT": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_scale_percent",
+   "title": "SCALE 0..4095 to 0..100 truncates",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "scale": [
+          "X",
+          "R",
+          0,
+          4095,
+          0,
+          100
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 0
+     },
+     "out": {
+      "R": 0
+     }
+    },
+    {
+     "in": {
+      "X": 4095
+     },
+     "out": {
+      "R": 100
+     }
+    },
+    {
+     "in": {
+      "X": 2048
+     },
+     "out": {
+      "R": 50
+     }
+    },
+    {
+     "in": {
+      "X": 1000
+     },
+     "out": {
+      "R": 24
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_scale_live_zero",
+   "title": "SCALE 0..4095 to 4..20",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "scale": [
+          "X",
+          "R",
+          0,
+          4095,
+          4,
+          20
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 0
+     },
+     "out": {
+      "R": 4
+     }
+    },
+    {
+     "in": {
+      "X": 2048
+     },
+     "out": {
+      "R": 12
+     }
+    },
+    {
+     "in": {
+      "X": 4095
+     },
+     "out": {
+      "R": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_scale_inverse",
+   "title": "SCALE with a falling output range truncates toward zero",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "scale": [
+          "X",
+          "R",
+          0,
+          4095,
+          100,
+          0
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 0
+     },
+     "out": {
+      "R": 100
+     }
+    },
+    {
+     "in": {
+      "X": 1000
+     },
+     "out": {
+      "R": 76
+     }
+    },
+    {
+     "in": {
+      "X": 4095
+     },
+     "out": {
+      "R": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_scale_clamps_source",
+   "title": "SCALE limits its source to the input range",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "S",
+      "addr": "MW0",
+      "type": "INT"
+     },
+     {
+      "name": "R",
+      "addr": "MW1",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "mov": [
+          5000,
+          "S"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "scale": [
+          "S",
+          "R",
+          0,
+          4095,
+          0,
+          100
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "S": 5000,
+      "R": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_scale_empty_range",
+   "title": "SCALE with an empty input range stops the power",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "OK",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "X",
+      "addr": "IW0",
+      "type": "INT"
+     },
+     {
+      "name": "R",
+      "addr": "MW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "scale": [
+          "X",
+          "R",
+          5,
+          5,
+          0,
+          10
+         ]
+        },
+        {
+         "coil": "OK"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "X": 7
+     },
+     "out": {
+      "R": 0,
+      "OK": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_compare_timer_et",
+   "title": "A comparison reads the elapsed time of a timer",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ton": "T1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ge": [
+          "T1.ET",
+          30
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "T1",
+      "type": "TON",
+      "pt": 500
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "T1.ET": 0,
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "T1.ET": 10,
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "T1.ET": 20,
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "T1.ET": 30,
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_compare_counter_cv",
+   "title": "A comparison reads the count of a counter",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "CLK",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "CLK"
+        },
+        {
+         "ctu": "C1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "ge": [
+          "C1.CV",
+          2
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ],
+    "blocks": [
+     {
+      "name": "C1",
+      "type": "CTU",
+      "pt": 100
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 0,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 1,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 0
+     },
+     "out": {
+      "C1.CV": 1,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "CLK": 1
+     },
+     "out": {
+      "C1.CV": 2,
+      "Q": 1
+     }
+    }
+   ]
   }
  ],
  "scenarios": [
@@ -6403,6 +8023,127 @@
      "t": 300,
      "tag": "C1.CV",
      "value": 2
+    }
+   ]
+  },
+  {
+   "id": "scenario_alarm_hysteresis",
+   "title": "A level alarm latches above 3000 and clears below 2500",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "ALARM",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "LEVEL",
+      "addr": "IW0",
+      "type": "INT"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "gt": [
+          "LEVEL",
+          3000
+         ]
+        },
+        {
+         "set": "ALARM"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "lt": [
+          "LEVEL",
+          2500
+         ]
+        },
+        {
+         "reset": "ALARM"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 0,
+      "set": {
+       "LEVEL": 1000
+      }
+     },
+     {
+      "t": 100,
+      "set": {
+       "LEVEL": 3100
+      }
+     },
+     {
+      "t": 200,
+      "set": {
+       "LEVEL": 2800
+      }
+     },
+     {
+      "t": 300,
+      "set": {
+       "LEVEL": 2400
+      }
+     },
+     {
+      "t": 400,
+      "set": {
+       "LEVEL": 3500
+      }
+     }
+    ],
+    "duration": 500
+   },
+   "expect": [
+    {
+     "t": 50,
+     "tag": "ALARM",
+     "value": 0
+    },
+    {
+     "t": 100,
+     "tag": "ALARM",
+     "value": 1
+    },
+    {
+     "t": 200,
+     "tag": "ALARM",
+     "value": 1
+    },
+    {
+     "t": 300,
+     "tag": "ALARM",
+     "value": 0
+    },
+    {
+     "t": 400,
+     "tag": "ALARM",
+     "value": 1
+    },
+    {
+     "t": 500,
+     "tag": "LEVEL",
+     "value": 3500
     }
    ]
   }

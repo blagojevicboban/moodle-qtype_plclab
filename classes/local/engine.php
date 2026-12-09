@@ -61,11 +61,16 @@ class engine {
                 return ['id' => $id, 'kind' => $key, 'children' => array_map($build, array_values($node[$key]))];
             }
             $name = $node[$key];
+            $single = is_string($name);
             $leaf = [
-                'id' => $id, 'kind' => $key, 'tag' => $index[$name] ?? -1, 'block' => $bindex[$name] ?? -1, 'edge' => -1,
+                'id' => $id, 'kind' => $key, 'tag' => $single ? ($index[$name] ?? -1) : -1,
+                'block' => $single ? ($bindex[$name] ?? -1) : -1, 'edge' => -1,
             ];
             if ($key === 'p' || $key === 'n') {
                 $leaf['edge'] = $edges++;
+            }
+            if (isset(program::WORD_SLOTS[program::LEAVES[$key]])) {
+                $leaf['args'] = array_map(fn($op) => self::resolve_operand($op, $index, $bindex), $name);
             }
             return $leaf;
         };
@@ -86,6 +91,25 @@ class engine {
             'edges' => $edges,
             'scanms' => $scanms,
         ];
+    }
+
+    /**
+     * Resolve an operand of a word instruction once, at compile time.
+     *
+     * @param int|string $op literal, tag name or NAME.ET / NAME.CV
+     * @param array $index tag positions
+     * @param array $bindex block positions
+     * @return array ['c' => literal] | ['t' => tag position] | ['b' => block position, 'f' => 'et' or 'cv']
+     */
+    private static function resolve_operand($op, array $index, array $bindex): array {
+        if (is_int($op)) {
+            return ['c' => $op];
+        }
+        if (isset($index[$op])) {
+            return ['t' => $index[$op]];
+        }
+        preg_match('/^(.+)\.(ET|CV)$/', $op, $field);
+        return ['b' => $bindex[$field[1]], 'f' => strtolower($field[2])];
     }
 
     /**
@@ -219,6 +243,108 @@ class engine {
     }
 
     /**
+     * Wrap an integer into the range of a 16 bit INT tag (two's complement).
+     *
+     * @param int $value integer
+     * @return int
+     */
+    private static function wrap16(int $value): int {
+        return (($value + 32768) & 0xFFFF) - 32768;
+    }
+
+    /**
+     * The value of an operand of a word instruction.
+     *
+     * @param array $op resolved operand
+     * @param array $state run state
+     * @return int
+     */
+    private static function read_operand(array $op, array $state): int {
+        if (isset($op['t'])) {
+            return $state['values'][$op['t']];
+        }
+        return isset($op['b']) ? $state['blocks'][$op['b']][$op['f']] : $op['c'];
+    }
+
+    /**
+     * Evaluate a math instruction. Division and modulo by zero cannot be computed (null).
+     *
+     * @param string $kind add, sub, mul, div or mod
+     * @param int $a first operand
+     * @param int $b second operand
+     * @return int|null
+     */
+    private static function calculate(string $kind, int $a, int $b): ?int {
+        switch ($kind) {
+            case 'add':
+                return self::wrap16($a + $b);
+            case 'sub':
+                return self::wrap16($a - $b);
+            case 'mul':
+                return self::wrap16($a * $b);
+            case 'div':
+                return $b === 0 ? null : self::wrap16(intdiv($a, $b));
+            default:
+                return $b === 0 ? null : self::wrap16($a % $b);
+        }
+    }
+
+    /**
+     * Scale a value linearly from an input range to an output range (integer maths, truncated toward zero). The value
+     * is limited to the input range first.
+     *
+     * @param array $v src, dest (unused), inlo, inhi, outlo, outhi
+     * @return int|null null when the input range is empty
+     */
+    private static function scale_value(array $v): ?int {
+        [$src, , $inlo, $inhi, $outlo, $outhi] = $v;
+        if ($inlo === $inhi) {
+            return null;
+        }
+        $x = min(max($src, min($inlo, $inhi)), max($inlo, $inhi));
+        return self::wrap16($outlo + intdiv(($x - $inlo) * ($outhi - $outlo), $inhi - $inlo));
+    }
+
+    /**
+     * Evaluate a word instruction: a comparison passes the power when it holds; math, move and scale run when power
+     * arrives, write their destination tag and pass the power on (they stop it when they cannot be computed).
+     *
+     * @param array $node compiled leaf
+     * @param int $power incoming power
+     * @param array $state run state (changed)
+     * @return int outgoing power
+     */
+    private static function step_words(array $node, int $power, array &$state): int {
+        $role = program::LEAVES[$node['kind']];
+        $v = array_map(fn($op) => self::read_operand($op, $state), $node['args']);
+        if ($role === 'compare') {
+            $holds = match ($node['kind']) {
+                'eq' => $v[0] === $v[1],
+                'ne' => $v[0] !== $v[1],
+                'gt' => $v[0] > $v[1],
+                'ge' => $v[0] >= $v[1],
+                'lt' => $v[0] < $v[1],
+                default => $v[0] <= $v[1],
+            };
+            return $power && $holds ? 1 : 0;
+        }
+        if (!$power) {
+            return 0;
+        }
+        if ($role === 'math') {
+            $result = self::calculate($node['kind'], $v[0], $v[1]);
+        } else {
+            $result = $role === 'move' ? self::wrap16($v[0]) : self::scale_value($v);
+        }
+        if ($result === null) {
+            return 0;
+        }
+        $dest = array_search('dest', program::WORD_SLOTS[$role], true);
+        $state['values'][$node['args'][$dest]['t']] = $result;
+        return 1;
+    }
+
+    /**
      * The value a contact reads: a tag, or the output of a block.
      *
      * @param array $node compiled leaf
@@ -240,7 +366,8 @@ class engine {
         foreach ($inputs as $name => $value) {
             $i = $compiled['index'][$name] ?? null;
             if ($i !== null && $compiled['tags'][$i]['addr'][0] === 'I') {
-                $state['values'][$i] = $value ? 1 : 0;
+                $analog = min(max((int) $value, 0), program::ANALOG_MAX);
+                $state['values'][$i] = program::is_word_addr($compiled['tags'][$i]['addr']) ? $analog : ($value ? 1 : 0);
             }
         }
         if ($state['scans'] === 0) {
@@ -305,6 +432,9 @@ class engine {
         }
         if ($role === 'counter') {
             return self::step_counter($node, $power, $state);
+        }
+        if (isset($node['args'])) {
+            return self::step_words($node, $power, $state);
         }
         $tag = $node['tag'];
         $value = self::read_value($node, $state);

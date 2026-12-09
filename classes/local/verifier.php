@@ -34,7 +34,7 @@ namespace qtype_plclab\local;
  */
 class verifier {
     /** Check types of the current phase. */
-    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value'];
+    public const CHECK_TYPES = ['output_at', 'timing', 'counter_value', 'register_value'];
 
     /** Largest number of checks in one question. */
     public const MAX_CHECKS = 30;
@@ -70,6 +70,7 @@ class verifier {
                 $problem = match ($check['type']) {
                     'output_at' => self::validate_output_at($check, $program),
                     'timing' => self::validate_timing($check, $program),
+                    'register_value' => self::validate_register_value($check, $program),
                     default => self::validate_counter_value($check, $program),
                 };
             }
@@ -129,6 +130,33 @@ class verifier {
         }
         if ($program !== null && !isset(self::readable_names($program)[$check['tag']])) {
             return 'tag ' . $check['tag'];
+        }
+        return null;
+    }
+
+    /**
+     * Validate a register_value check: integer values of word tags (or NAME.ET, NAME.CV) at given times.
+     *
+     * @param array $check the check
+     * @param array|null $program the valid start program, or null when it is not known
+     * @return string|null
+     */
+    private static function validate_register_value(array $check, ?array $program): ?string {
+        $expected = $check['expect'] ?? null;
+        if (!is_array($expected) || $expected === [] || !array_is_list($expected)) {
+            return 'expect';
+        }
+        foreach ($expected as $j => $expect) {
+            if (
+                !is_array($expect) || !is_int($expect['t'] ?? null) || $expect['t'] < 0 ||
+                    !is_string($expect['tag'] ?? null) || !is_int($expect['value'] ?? null) ||
+                    abs($expect['value']) > program::LITERAL_MAX
+            ) {
+                return 'expect ' . ($j + 1);
+            }
+            if ($program !== null && !isset(self::readable_names($program)[$expect['tag']])) {
+                return 'expect tag ' . $expect['tag'];
+            }
         }
         return null;
     }

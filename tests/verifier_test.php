@@ -16,6 +16,7 @@
 
 namespace qtype_plclab;
 
+use qtype_plclab\local\engine;
 use qtype_plclab\local\program;
 use qtype_plclab\local\verifier;
 
@@ -311,5 +312,61 @@ final class verifier_test extends \advanced_testcase {
         $bad = $checks;
         $bad[3]['expect'][0]['tag'] = 'T1.ET';
         $this->assertNull(verifier::validate_checks($bad, $start));
+    }
+
+    /**
+     * The register_value check grades the integer value of a word tag, and word operands are validated.
+     */
+    public function test_register_value_check(): void {
+        $start = [
+            'schema' => 'plclab-v1',
+            'tags' => [
+                ['name' => 'SENSOR', 'addr' => 'IW0', 'type' => 'INT'],
+                ['name' => 'PERCENT', 'addr' => 'MW0', 'type' => 'INT'],
+            ],
+            'rungs' => [['logic' => ['series' => [['scale' => ['SENSOR', 'PERCENT', 0, 4095, 0, 100]]]]]],
+        ];
+        $scenario = ['events' => [['t' => 0, 'set' => ['SENSOR' => 2048]], ['t' => 100, 'set' => ['SENSOR' => 4095]]],
+            'duration' => 200];
+        $checks = [['type' => 'register_value', 'label' => 'Percent', 'scenario' => $scenario, 'expect' => [
+            ['t' => 0, 'tag' => 'PERCENT', 'value' => 50], ['t' => 100, 'tag' => 'PERCENT', 'value' => 100],
+        ]]];
+        $this->assertNull(program::validate($start));
+        $this->assertNull(verifier::validate_checks($checks, $start));
+        $report = verifier::grade($start, $checks, json_encode($start));
+        $this->assertNull($report['error']);
+        $this->assertSame(1.0, $report['fraction']);
+        // A wrong output range fails with the first wrong value in the detail.
+        $wrong = $start;
+        $wrong['rungs'][0]['logic']['series'][0] = ['scale' => ['SENSOR', 'PERCENT', 0, 4095, 0, 200]];
+        $report = verifier::grade($start, $checks, json_encode($wrong));
+        $this->assertSame(0.0, $report['fraction']);
+        $this->assertSame(['t' => 0, 'tag' => 'PERCENT', 'expected' => 50, 'actual' => 100], $report['results'][0]['detail']);
+        // A student program that writes an input word, or uses a bad operand, is refused with the JavaScript text.
+        $bad = $start;
+        $bad['rungs'][0]['logic']['series'][0] = ['mov' => [5, 'SENSOR']];
+        $report = verifier::grade($start, $checks, json_encode($bad));
+        $this->assertSame('rung 1: cannot write SENSOR', $report['error']['a']);
+        $bad['rungs'][0]['logic']['series'][0] = ['add' => ['SENSOR', 1]];
+        $this->assertSame('rung 1: operands add', program::validate($bad));
+        $bad['rungs'][0]['logic']['series'][0] = ['gt' => ['NOPE', 1]];
+        $this->assertSame('rung 1: unknown operand NOPE', program::validate($bad));
+        $bad['rungs'][0]['logic']['series'][0] = ['no' => 'SENSOR'];
+        $this->assertSame('rung 1: not a bit tag SENSOR', program::validate($bad));
+        // The check definition is validated: integer values only, known tags only, analogue input in range.
+        $bad = $checks;
+        $bad[0]['expect'][0]['value'] = 1.5;
+        $this->assertSame('check 1: expect 1', verifier::validate_checks($bad, $start)['a']);
+        $bad = $checks;
+        $bad[0]['expect'][1]['tag'] = 'NOPE';
+        $this->assertSame('check 1: expect tag NOPE', verifier::validate_checks($bad, $start)['a']);
+        $bad = $checks;
+        $bad[0]['scenario']['events'][0]['set']['SENSOR'] = 4096;
+        $this->assertSame('check 1: scenario value SENSOR', verifier::validate_checks($bad, $start)['a']);
+        // The analogue input is limited to 0..4095 by the engine too.
+        $compiled = engine::compile($start);
+        $state = engine::create_state($compiled);
+        engine::scan($compiled, $state, ['SENSOR' => 9000]);
+        $this->assertSame(4095, engine::snapshot($compiled, $state)['SENSOR']);
     }
 }
