@@ -15,8 +15,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The server-side verifier of PLCLab questions. Phase 0: it validates the program and the checks but runs no scan
- * engine yet, so every program scores 0. The scan engine and the first check types arrive in phase A.
+ * The server-side verifier of PLCLab questions: it validates the program and the checks, runs the program over the
+ * scenarios of the checks and scores by the weights of the passed checks. The grade is always computed here.
  *
  * @package    qtype_plclab
  * @copyright  2026 Boban Blagojević
@@ -33,6 +33,12 @@ namespace qtype_plclab\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class verifier {
+    /** Check types of the current phase. */
+    public const CHECK_TYPES = ['output_at'];
+
+    /** Largest number of checks in one question. */
+    public const MAX_CHECKS = 30;
+
     /**
      * Validate the checks of a question.
      *
@@ -41,13 +47,117 @@ class verifier {
      * @return array|null null when valid, otherwise ['key' => lang string key, 'a' => placeholder]
      */
     public static function validate_checks($checks, ?array $start = null): ?array {
-        if (!is_array($checks)) {
+        if (!is_array($checks) || ($checks !== [] && !array_is_list($checks))) {
             return ['key' => 'error_checks', 'a' => 'json'];
         }
-        if (count($checks) > 0) {
-            return ['key' => 'error_checks', 'a' => 'no check types yet'];
+        if (count($checks) > self::MAX_CHECKS) {
+            return ['key' => 'error_checks', 'a' => 'too many checks'];
+        }
+        $program = $start !== null && program::validate($start) === null ? $start : null;
+        foreach ($checks as $i => $check) {
+            $where = 'check ' . ($i + 1) . ': ';
+            if (!is_array($check) || !in_array($check['type'] ?? null, self::CHECK_TYPES, true)) {
+                return ['key' => 'error_checks', 'a' => $where . 'type'];
+            }
+            if (isset($check['weight']) && !(is_int($check['weight']) && $check['weight'] > 0)) {
+                return ['key' => 'error_checks', 'a' => $where . 'weight'];
+            }
+            if (isset($check['label']) && !is_string($check['label'])) {
+                return ['key' => 'error_checks', 'a' => $where . 'label'];
+            }
+            $problem = self::validate_output_at($check, $program);
+            if ($problem !== null) {
+                return ['key' => 'error_checks', 'a' => $where . $problem];
+            }
         }
         return null;
+    }
+
+    /**
+     * Validate an output_at check: a scenario and the expected tag values at given times.
+     *
+     * @param array $check the check
+     * @param array|null $program the valid start program, or null when it is not known
+     * @return string|null
+     */
+    private static function validate_output_at(array $check, ?array $program): ?string {
+        if ($program !== null) {
+            $problem = scenario::validate($program, $check['scenario'] ?? null);
+            if ($problem !== null) {
+                return $problem;
+            }
+        } else if (!isset($check['scenario']) || !is_array($check['scenario'])) {
+            return 'scenario';
+        }
+        $expected = $check['expect'] ?? null;
+        if (!is_array($expected) || $expected === [] || !array_is_list($expected)) {
+            return 'expect';
+        }
+        foreach ($check['expect'] as $j => $expect) {
+            if (
+                !is_array($expect) || !is_int($expect['t'] ?? null) || $expect['t'] < 0 ||
+                    !is_string($expect['tag'] ?? null) || !in_array($expect['value'] ?? null, [0, 1], true)
+            ) {
+                return 'expect ' . ($j + 1);
+            }
+            if ($program !== null && !in_array($expect['tag'], array_column($program['tags'], 'name'), true)) {
+                return 'expect tag ' . $expect['tag'];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Compare a submitted program with the constraints and the locked rungs of the starting program.
+     *
+     * @param array $template the decoded start program (may be empty)
+     * @param array $program the valid submitted program
+     * @return string|null a short English description of the first violation, or null
+     */
+    public static function constraint_violation(array $template, array $program): ?string {
+        if (program::validate($template) !== null) {
+            return null;
+        }
+        $constraints = $template['constraints'] ?? [];
+        if (isset($constraints['maxRungs']) && count($program['rungs']) > $constraints['maxRungs']) {
+            return 'more than ' . $constraints['maxRungs'] . ' rungs';
+        }
+        if (isset($constraints['allowed'])) {
+            foreach ($program['rungs'] as $i => $rung) {
+                $kind = self::first_disallowed($rung['logic'], $constraints['allowed']);
+                if ($kind !== null) {
+                    return 'rung ' . ($i + 1) . ': instruction ' . $kind . ' is not allowed';
+                }
+            }
+        }
+        foreach ($constraints['locked'] ?? [] as $index) {
+            $mine = $program['rungs'][$index]['logic'] ?? null;
+            if ($mine === null || $mine != ($template['rungs'][$index]['logic'] ?? null)) {
+                return 'rung ' . ($index + 1) . ' is locked';
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The first instruction in a node that is not in the allowed list.
+     *
+     * @param array $node series, parallel or leaf
+     * @param array $allowed allowed instruction names
+     * @return string|null
+     */
+    private static function first_disallowed(array $node, array $allowed): ?string {
+        $key = (string) array_key_first($node);
+        if ($key === 'series' || $key === 'parallel') {
+            foreach ($node[$key] as $child) {
+                $found = self::first_disallowed($child, $allowed);
+                if ($found !== null) {
+                    return $found;
+                }
+            }
+            return null;
+        }
+        return in_array($key, $allowed, true) ? null : $key;
     }
 
     /**
@@ -56,7 +166,8 @@ class verifier {
      * @param array $template the decoded start program
      * @param array $checks the checks of the question
      * @param string $answer the submitted program JSON
-     * @return array report: error (null or ['key', 'a']), rungs, results, fraction
+     * @return array report: error (null or ['key', 'a']), rungs, results, fraction. Each result has label, weight,
+     *         passed and, for a failed check, the first wrong value in detail (t, tag, expected, actual) or a reason.
      */
     public static function grade(array $template, array $checks, string $answer): array {
         $report = ['error' => null, 'rungs' => 0, 'results' => [], 'fraction' => 0.0];
@@ -71,6 +182,52 @@ class verifier {
             return $report;
         }
         $report['rungs'] = count($program['rungs']);
+        $violation = self::constraint_violation($template, $program);
+        if ($violation !== null) {
+            $report['error'] = ['key' => 'error_constraint', 'a' => $violation];
+            return $report;
+        }
+        $total = 0;
+        $earned = 0;
+        foreach ($checks as $check) {
+            $weight = $check['weight'] ?? 1;
+            $result = self::run_check($program, $check);
+            $result['weight'] = $weight;
+            $result['label'] = $check['label'] ?? '';
+            $result['type'] = $check['type'];
+            $report['results'][] = $result;
+            $total += $weight;
+            $earned += $result['passed'] ? $weight : 0;
+        }
+        $report['fraction'] = $total > 0 ? (float) ($earned / $total) : 0.0;
         return $report;
+    }
+
+    /**
+     * Run one check on a valid submitted program.
+     *
+     * @param array $program the submitted program
+     * @param array $check the check
+     * @return array ['passed' => bool, 'reason' => string, 'detail' => array|null]
+     */
+    private static function run_check(array $program, array $check): array {
+        $result = ['passed' => false, 'reason' => '', 'detail' => null];
+        $problem = scenario::validate($program, $check['scenario'] ?? null);
+        if ($problem !== null) {
+            $result['reason'] = $problem;
+            return $result;
+        }
+        $run = scenario::run($program, $check['scenario']);
+        foreach ($check['expect'] as $expect) {
+            $actual = scenario::value_at($run, $expect['t'], $expect['tag']);
+            if ($actual !== $expect['value']) {
+                $result['detail'] = [
+                    't' => $expect['t'], 'tag' => $expect['tag'], 'expected' => $expect['value'], 'actual' => $actual,
+                ];
+                return $result;
+            }
+        }
+        $result['passed'] = true;
+        return $result;
     }
 }

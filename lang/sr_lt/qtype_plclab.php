@@ -24,10 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['check_output_at'] = 'Vrednosti izlaza u vremenu';
 $string['checks'] = 'Provere (JSON)';
-$string['checks_help'] = 'JSON niz ponderisanih provera koje server izvršava nad poslatim programom. Tipovi provera stižu sa scan mašinom; za sada niz mora biti prazan ([]).';
+$string['checks_help'] = 'JSON niz ponderisanih provera koje server izvršava nad poslatim programom. Svaka provera je {"type": "output_at", "label": "Startuje", "weight": 1, "scenario": {"events": [{"t": 100, "set": {"START": 1}}], "duration": 500}, "expect": [{"t": 100, "tag": "MOTOR", "value": 1}]}. Scenario postavlja ulazne tagove u trenucima izraženim u milisekundama virtuelnog vremena; svako očekivanje je vrednost taga posle skena koji počinje u trenutku t. Ocena je zbir težina uspešnih provera podeljen zbirom svih težina.';
 $string['error_answer_size'] = 'Odgovor je prevelik.';
 $string['error_checks'] = 'Provere nisu ispravne: {$a}';
+$string['error_constraint'] = 'Program krši pravilo vežbe: {$a}';
 $string['error_program'] = 'Program nije ispravan: {$a}';
 $string['noresponse'] = 'Program nije poslat';
 $string['plclabheader'] = 'PLCLab program';
@@ -36,11 +38,16 @@ $string['pluginname'] = 'PLCLab program';
 $string['pluginname_help'] = 'Učenik piše, dopunjuje ili popravlja lestvičasti program za programabilni logički kontroler. Server izvršava program i ocenjuje ga proverama.';
 $string['pluginnameadding'] = 'Dodavanje PLCLab pitanja sa programom';
 $string['pluginnameediting'] = 'Izmena PLCLab pitanja sa programom';
-$string['pluginnamesummary'] = 'Pitanje iz programiranja PLC-a u lestvicama koje server ocenjuje izvršavanjem poslatog programa. Rana alfa verzija: još ne ocenjuje.';
+$string['pluginnamesummary'] = 'Pitanje iz programiranja PLC-a u lestvicama koje server ocenjuje izvršavanjem poslatog programa nad vremenskim skriptama ulaza i poređenjem izlaza.';
 $string['privacy:metadata'] = 'PLCLab tip pitanja ne čuva lične podatke osim onih u Moodle jezgru pitanja.';
+$string['result_detail'] = 'U trenutku {$a->t} ms tag {$a->tag} treba da bude {$a->expected}, a jeste {$a->actual}.';
+$string['result_failed'] = 'Nije prošlo';
+$string['result_passed'] = 'Prošlo';
+$string['result_reason'] = 'Provera nije mogla da se izvrši: {$a}';
+$string['results'] = 'Provere';
 $string['rungs_used'] = 'Stepenica u programu: {$a}.';
 $string['showmonitor'] = 'Prikaži monitor i vremenski dijagram';
 $string['showmonitor_help'] = 'Učenici vide monitor tagova i vremenski dijagram dok rade.';
 $string['startprogram'] = 'Početni program (JSON)';
-$string['startprogram_help'] = 'plclab-v1 program od kog učenik počinje. Koristi se za delimičan program ili za zaključavanje delova.';
+$string['startprogram_help'] = 'Plclab-v1 program od koga učenik polazi. Koristite ga da date delimičan program ili da zaključate delove. Opciona pravila "constraints" sprovodi server: "allowed" je spisak instrukcija koje učenik sme da koristi, "maxRungs" najveći broj stepenica, "locked" indeksi stepenica (od nule) koje moraju ostati kakve jesu.';
 $string['summary'] = '{$a->rungs} stepenica, ocena {$a->percent}%';

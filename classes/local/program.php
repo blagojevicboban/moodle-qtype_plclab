@@ -39,7 +39,10 @@ class program {
     public const SCHEMA = 'plclab-v1';
 
     /** Leaf instructions of the current phase: kind => role. */
-    public const LEAVES = ['no' => 'contact', 'nc' => 'contact', 'coil' => 'coil', 'set' => 'coil', 'reset' => 'coil'];
+    public const LEAVES = [
+        'no' => 'contact', 'nc' => 'contact', 'p' => 'contact', 'n' => 'contact',
+        'coil' => 'coil', 'ncoil' => 'coil', 'set' => 'coil', 'reset' => 'coil',
+    ];
 
     /**
      * Validate a decoded program.
@@ -64,7 +67,6 @@ class program {
             if (isset($names[$name])) {
                 return 'duplicate tag ' . $name;
             }
-            $names[$name] = true;
             $addr = $tag['addr'] ?? null;
             if (($tag['type'] ?? null) !== 'BOOL' || !is_string($addr) || !preg_match('/^[IQM]\d+\.[0-7]$/', $addr)) {
                 return 'tag ' . $name;
@@ -73,6 +75,11 @@ class program {
                 return 'duplicate address ' . $addr;
             }
             $addresses[$addr] = true;
+            $names[$name] = $addr;
+        }
+        $constraints = self::validate_constraints($program['constraints'] ?? null, array_key_exists('constraints', $program));
+        if ($constraints !== null) {
+            return $constraints;
         }
         foreach (array_values($program['rungs']) as $i => $rung) {
             $problem = self::validate_node(is_array($rung) ? ($rung['logic'] ?? null) : null, $names, 0);
@@ -84,10 +91,52 @@ class program {
     }
 
     /**
+     * Validate the optional constraints of a program.
+     *
+     * @param mixed $constraints program constraints
+     * @param bool $present whether the key exists
+     * @return string|null
+     */
+    private static function validate_constraints($constraints, bool $present): ?string {
+        if (!$present) {
+            return null;
+        }
+        if (!is_array($constraints) || ($constraints !== [] && array_is_list($constraints))) {
+            return 'constraints';
+        }
+        if (array_key_exists('allowed', $constraints)) {
+            $allowed = $constraints['allowed'];
+            if (!is_array($allowed) || !array_is_list($allowed)) {
+                return 'constraints allowed';
+            }
+            foreach ($allowed as $kind) {
+                if (!is_string($kind) || !array_key_exists($kind, self::LEAVES)) {
+                    return 'constraints allowed';
+                }
+            }
+        }
+        if (array_key_exists('maxRungs', $constraints) && !(is_int($constraints['maxRungs']) && $constraints['maxRungs'] >= 0)) {
+            return 'constraints maxRungs';
+        }
+        if (array_key_exists('locked', $constraints)) {
+            $locked = $constraints['locked'];
+            if (!is_array($locked) || !array_is_list($locked)) {
+                return 'constraints locked';
+            }
+            foreach ($locked as $index) {
+                if (!is_int($index) || $index < 0) {
+                    return 'constraints locked';
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * Validate one node of a rung.
      *
      * @param mixed $node series, parallel or leaf
-     * @param array $names known tag names (as keys)
+     * @param array $names known tag names with their addresses (name => address)
      * @param int $depth nesting depth
      * @return string|null
      */
@@ -98,7 +147,7 @@ class program {
         $key = (string) array_key_first($node);
         $value = $node[$key];
         if ($key === 'series' || $key === 'parallel') {
-            if (!is_array($value) || count($value) === 0) {
+            if (!is_array($value) || (count($value) === 0 && !($depth === 0 && $key === 'series'))) {
                 return $key;
             }
             foreach ($value as $child) {
@@ -112,6 +161,12 @@ class program {
         if (!array_key_exists($key, self::LEAVES)) {
             return 'unknown instruction ' . $key;
         }
-        return is_string($value) && isset($names[$value]) ? null : 'unknown tag ' . (is_string($value) ? $value : '');
+        if (!is_string($value) || !isset($names[$value])) {
+            return 'unknown tag ' . (is_string($value) ? $value : '');
+        }
+        if (self::LEAVES[$key] === 'coil' && $names[$value][0] === 'I') {
+            return 'cannot write input ' . $value;
+        }
+        return null;
     }
 }

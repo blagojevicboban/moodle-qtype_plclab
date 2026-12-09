@@ -24,10 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['check_output_at'] = 'Output values over time';
 $string['checks'] = 'Checks (JSON)';
-$string['checks_help'] = 'A JSON array of weighted checks that the server runs on the submitted program. The check types arrive with the scan engine; for now the array must be empty ([]).';
+$string['checks_help'] = 'A JSON array of weighted checks that the server runs on the submitted program. Each check is {"type": "output_at", "label": "Starts", "weight": 1, "scenario": {"events": [{"t": 100, "set": {"START": 1}}], "duration": 500}, "expect": [{"t": 100, "tag": "MOTOR", "value": 1}]}. The scenario sets input tags at times in milliseconds of virtual time; each expectation is the value of a tag after the scan that starts at the time t. The score is the sum of the weights of the passed checks divided by the sum of all weights.';
 $string['error_answer_size'] = 'The answer is too large.';
 $string['error_checks'] = 'The checks are not valid: {$a}';
+$string['error_constraint'] = 'The program breaks a rule of the exercise: {$a}';
 $string['error_program'] = 'The program is not valid: {$a}';
 $string['noresponse'] = 'No program submitted';
 $string['plclabheader'] = 'PLCLab program';
@@ -36,11 +38,16 @@ $string['pluginname'] = 'PLCLab program';
 $string['pluginname_help'] = 'The student writes, completes or repairs a ladder program for a programmable logic controller. The server runs the program and grades it by checks.';
 $string['pluginnameadding'] = 'Adding a PLCLab program question';
 $string['pluginnameediting'] = 'Editing a PLCLab program question';
-$string['pluginnamesummary'] = 'A PLC ladder programming question that the server grades by running the submitted program. Early alpha: it does not grade yet.';
+$string['pluginnamesummary'] = 'A PLC ladder programming question that the server grades by running the submitted program over time scripts of inputs and comparing the outputs.';
 $string['privacy:metadata'] = 'The PLCLab question type does not store any personal data beyond the core question engine of Moodle.';
+$string['result_detail'] = 'At {$a->t} ms the tag {$a->tag} should be {$a->expected} but is {$a->actual}.';
+$string['result_failed'] = 'Not passed';
+$string['result_passed'] = 'Passed';
+$string['result_reason'] = 'The check could not be run: {$a}';
+$string['results'] = 'Checks';
 $string['rungs_used'] = 'Rungs in the program: {$a}.';
 $string['showmonitor'] = 'Show the monitor and the timing diagram';
 $string['showmonitor_help'] = 'Students see the tag monitor and the timing diagram while they work.';
 $string['startprogram'] = 'Starting program (JSON)';
-$string['startprogram_help'] = 'The plclab-v1 program the student starts from. Use it to give a partial program or to lock parts.';
+$string['startprogram_help'] = 'The plclab-v1 program the student starts from. Use it to give a partial program or to lock parts. The optional "constraints" are enforced by the server: "allowed" is the list of instructions the student may use, "maxRungs" the largest number of rungs, "locked" the zero-based indexes of rungs that must stay as they are.';
 $string['summary'] = '{$a->rungs} rungs, score {$a->percent}%';

@@ -1,6 +1,6 @@
 <div>
   <p><strong>PLCLab Question Type: Auto-graded PLC Programming</strong></p>
-  <p><em>The student writes a ladder program for a programmable logic controller; the server runs it and grades it. Early alpha: the grading is on its way.</em></p>
+  <p><em>The student writes a ladder program for a programmable logic controller; the server runs it and grades it. Alpha: the server grades by running the program.</em></p>
   <div>
     <a href="https://github.com/blagojevicboban/moodle-qtype_plclab/actions" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-qtype_plclab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
     <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
@@ -8,9 +8,11 @@
   </div>
 
   <hr>
-  <p><strong>What's new in 0.1.0</strong></p>
+  <p><strong>What's new in 0.2.0</strong></p>
   <ul>
-    <li><strong>Skeleton:</strong> the question can be created and attempted and the answer is validated on the server. It does not grade yet.</li>
+    <li><strong>Grading:</strong> the server runs the submitted program over time scripts of inputs and compares the outputs; the score is by the weights of the passed checks.</li>
+    <li><strong>Rules of the exercise:</strong> allowed instructions, maximum rungs and locked rungs are enforced on the server.</li>
+    <li><strong>Review:</strong> every check is listed with the first wrong value.</li>
   </ul>
 
   <hr>

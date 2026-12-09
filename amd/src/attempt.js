@@ -11,6 +11,7 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Quiz attempt controller of qtype_plclab: shows the workspace and writes only the program JSON into the hidden
@@ -57,10 +58,17 @@ export async function init(config) {
     await load();
     const program = parseProgram(input.value) || parseProgram(config.startProgram) ||
         {schema: 'plclab-v1', tags: [], rungs: []};
-    const workspace = new Workspace(container, {program, showPresets: false});
+    const workspace = new Workspace(container, {
+        program,
+        showPresets: false,
+        readOnly: config.readOnly,
+        monitor: true,
+        onChange: (edited) => {
+            input.value = JSON.stringify(edited);
+        },
+    });
     await workspace.ready;
-    // Phase 0 has no editor: the answer is the program as it was given.
     if (!config.readOnly && !input.value) {
-        input.value = JSON.stringify(program);
+        input.value = JSON.stringify(workspace.getProgram() || program);
     }
 }

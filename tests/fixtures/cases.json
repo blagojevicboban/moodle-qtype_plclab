@@ -1,0 +1,4044 @@
+{
+ "cases": [
+  {
+   "id": "start_stop",
+   "title": "Start-stop with a latch",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "STOP",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "MOTOR",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "START"
+          },
+          {
+           "no": "MOTOR"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "coil": "MOTOR"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "MOTOR": 0
+     }
+    },
+    {
+     "in": {
+      "START": 1
+     },
+     "out": {
+      "MOTOR": 1
+     }
+    },
+    {
+     "in": {
+      "START": 0
+     },
+     "out": {
+      "MOTOR": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "MOTOR": 1
+     }
+    },
+    {
+     "in": {
+      "STOP": 1
+     },
+     "out": {
+      "MOTOR": 0
+     }
+    },
+    {
+     "in": {
+      "STOP": 0
+     },
+     "out": {
+      "MOTOR": 0
+     }
+    },
+    {
+     "in": {
+      "START": 1
+     },
+     "out": {
+      "MOTOR": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "stop_priority",
+   "title": "Stop wins over start",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "STOP",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "MOTOR",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "START"
+          },
+          {
+           "no": "MOTOR"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "coil": "MOTOR"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "START": 1,
+      "STOP": 1
+     },
+     "out": {
+      "MOTOR": 0
+     }
+    },
+    {
+     "in": {
+      "STOP": 0
+     },
+     "out": {
+      "MOTOR": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "start_stop_stop_first",
+   "title": "Stop contact first in the rung",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "STOP",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "MOTOR",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "nc": "STOP"
+        },
+        {
+         "parallel": [
+          {
+           "no": "START"
+          },
+          {
+           "no": "MOTOR"
+          }
+         ]
+        },
+        {
+         "coil": "MOTOR"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "START": 1
+     },
+     "out": {
+      "MOTOR": 1
+     }
+    },
+    {
+     "in": {
+      "START": 0
+     },
+     "out": {
+      "MOTOR": 1
+     }
+    },
+    {
+     "in": {
+      "STOP": 1
+     },
+     "out": {
+      "MOTOR": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "no_contact",
+   "title": "Normally open contact",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "nc_contact",
+   "title": "Normally closed contact",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "nc": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "and",
+   "title": "Two contacts in series",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "no": "B"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "or",
+   "title": "Two contacts in parallel",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "A"
+          },
+          {
+           "no": "B"
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "xor",
+   "title": "Exclusive or",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "series": [
+            {
+             "no": "A"
+            },
+            {
+             "nc": "B"
+            }
+           ]
+          },
+          {
+           "series": [
+            {
+             "nc": "A"
+            },
+            {
+             "no": "B"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "nand",
+   "title": "Not and",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "nc": "A"
+          },
+          {
+           "nc": "B"
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "nor",
+   "title": "Not or",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "nc": "A"
+        },
+        {
+         "nc": "B"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "negated_coil",
+   "title": "Negated coil",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ncoil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "latch_reset_dominant",
+   "title": "Set then reset: reset wins",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "S1",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R1",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "S1"
+        },
+        {
+         "set": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "R1"
+        },
+        {
+         "reset": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "S1": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "S1": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "R1": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "S1": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "R1": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "latch_set_dominant",
+   "title": "Reset then set: set wins",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "S1",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R1",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "R1"
+        },
+        {
+         "reset": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "S1"
+        },
+        {
+         "set": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "S1": 1,
+      "R1": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "S1": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "R1": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "S1": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "set_keeps",
+   "title": "Set keeps the value without power",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "set": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "marker_same_scan",
+   "title": "A later rung sees the new value at once",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M0",
+      "addr": "M0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "coil": "M0"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "M0"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "M0": 1,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "M0": 0,
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "earlier_rung_old_value",
+   "title": "An earlier rung sees the value of the previous scan",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M0",
+      "addr": "M0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "M0"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "coil": "M0"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0,
+      "M0": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1,
+      "M0": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1,
+      "M0": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0,
+      "M0": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "rising_edge",
+   "title": "Rising edge contact",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "first_scan_no_edge",
+   "title": "An input already 1 at the first scan makes no edge",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "falling_edge",
+   "title": "Falling edge contact",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "n": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "toggle_on_edge",
+   "title": "One button toggles an output",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M1",
+      "addr": "M0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M2",
+      "addr": "M0.1",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "nc": "Q"
+        },
+        {
+         "coil": "M1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "no": "Q"
+        },
+        {
+         "coil": "M2"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "M1"
+        },
+        {
+         "set": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "M2"
+        },
+        {
+         "reset": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "two_edge_contacts_one_tag",
+   "title": "Each edge contact has its own memory",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M1",
+      "addr": "M0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M2",
+      "addr": "M0.1",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "coil": "M1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "coil": "M2"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "M1": 0,
+      "M2": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "M1": 1,
+      "M2": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "M1": 0,
+      "M2": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "edge_memory_without_power",
+   "title": "The edge memory is updated while no power reaches the contact",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "B"
+        },
+        {
+         "p": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "edge_in_parallel",
+   "title": "Two edge contacts in parallel",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "p": "A"
+          },
+          {
+           "p": "B"
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0,
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "both_edges",
+   "title": "Rising or falling edge",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "p": "A"
+          },
+          {
+           "n": "A"
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "edge_after_blocked_contact",
+   "title": "A blocked contact still tracks the edge memory",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "nc": "A"
+        },
+        {
+         "p": "B"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "double_coil_last_wins",
+   "title": "The same tag written by two coils: the later one wins",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "B"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1,
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "coil_passes_power",
+   "title": "A coil passes the power on",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M0",
+      "addr": "M0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ncoil": "M0"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "M0": 0,
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "M0": 1,
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "parallel_coils",
+   "title": "Two coils in a branch",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q1",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q2",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "parallel": [
+          {
+           "coil": "Q1"
+          },
+          {
+           "coil": "Q2"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q1": 1,
+      "Q2": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q1": 0,
+      "Q2": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "nested_branches",
+   "title": "Branches inside branches",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "C",
+      "addr": "I0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "D",
+      "addr": "I0.3",
+      "type": "BOOL"
+     },
+     {
+      "name": "E",
+      "addr": "I0.4",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "series": [
+            {
+             "no": "A"
+            },
+            {
+             "no": "B"
+            }
+           ]
+          },
+          {
+           "series": [
+            {
+             "no": "C"
+            },
+            {
+             "parallel": [
+              {
+               "no": "D"
+              },
+              {
+               "no": "E"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1,
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0,
+      "B": 0,
+      "C": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "D": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "D": 0,
+      "E": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "E": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "interlock",
+   "title": "Two motors with an interlock",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START1",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "START2",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "STOP",
+      "addr": "I0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "M1",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M2",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "START1"
+          },
+          {
+           "no": "M1"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "nc": "M2"
+        },
+        {
+         "coil": "M1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "START2"
+          },
+          {
+           "no": "M2"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "nc": "M1"
+        },
+        {
+         "coil": "M2"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "START1": 1
+     },
+     "out": {
+      "M1": 1,
+      "M2": 0
+     }
+    },
+    {
+     "in": {
+      "START1": 0,
+      "START2": 1
+     },
+     "out": {
+      "M1": 1,
+      "M2": 0
+     }
+    },
+    {
+     "in": {
+      "STOP": 1
+     },
+     "out": {
+      "M1": 0,
+      "M2": 0
+     }
+    },
+    {
+     "in": {
+      "STOP": 0
+     },
+     "out": {
+      "M1": 0,
+      "M2": 1
+     }
+    },
+    {
+     "in": {
+      "START1": 1
+     },
+     "out": {
+      "M1": 0,
+      "M2": 1
+     }
+    },
+    {
+     "in": {
+      "STOP": 1
+     },
+     "out": {
+      "M1": 0,
+      "M2": 0
+     }
+    },
+    {
+     "in": {
+      "STOP": 0,
+      "START2": 0
+     },
+     "out": {
+      "M1": 1,
+      "M2": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "interlock_simultaneous",
+   "title": "Both start buttons at once: the first rung wins",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START1",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "START2",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "STOP",
+      "addr": "I0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "M1",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "M2",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "START1"
+          },
+          {
+           "no": "M1"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "nc": "M2"
+        },
+        {
+         "coil": "M1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "START2"
+          },
+          {
+           "no": "M2"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "nc": "M1"
+        },
+        {
+         "coil": "M2"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "START1": 1,
+      "START2": 1
+     },
+     "out": {
+      "M1": 1,
+      "M2": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "M1": 1,
+      "M2": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "majority",
+   "title": "Two out of three",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "C",
+      "addr": "I0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "series": [
+            {
+             "no": "A"
+            },
+            {
+             "no": "B"
+            }
+           ]
+          },
+          {
+           "series": [
+            {
+             "no": "A"
+            },
+            {
+             "no": "C"
+            }
+           ]
+          },
+          {
+           "series": [
+            {
+             "no": "B"
+            },
+            {
+             "no": "C"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "C": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "alarm_latch",
+   "title": "Alarm with acknowledge",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "FAULT",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "ACK",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "LAMP",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "ALARM",
+      "addr": "M0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "FAULT"
+        },
+        {
+         "set": "ALARM"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "ACK"
+        },
+        {
+         "nc": "FAULT"
+        },
+        {
+         "reset": "ALARM"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "ALARM"
+        },
+        {
+         "coil": "LAMP"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "ALARM": 0,
+      "LAMP": 0
+     }
+    },
+    {
+     "in": {
+      "FAULT": 1
+     },
+     "out": {
+      "ALARM": 1,
+      "LAMP": 1
+     }
+    },
+    {
+     "in": {
+      "FAULT": 0
+     },
+     "out": {
+      "ALARM": 1,
+      "LAMP": 1
+     }
+    },
+    {
+     "in": {
+      "ACK": 1
+     },
+     "out": {
+      "ALARM": 0,
+      "LAMP": 0
+     }
+    },
+    {
+     "in": {
+      "ACK": 0
+     },
+     "out": {
+      "ALARM": 0,
+      "LAMP": 0
+     }
+    },
+    {
+     "in": {
+      "FAULT": 1
+     },
+     "out": {
+      "ALARM": 1,
+      "LAMP": 1
+     }
+    },
+    {
+     "in": {
+      "ACK": 1
+     },
+     "out": {
+      "ALARM": 1,
+      "LAMP": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "edge_set_reset",
+   "title": "Set and reset on edges",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "set": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "B"
+        },
+        {
+         "reset": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "read_after_write",
+   "title": "A coil is read by the next rung in the same scan",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "R",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "Q"
+        },
+        {
+         "coil": "R"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1,
+      "R": 1
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "Q": 0,
+      "R": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "one_scan_oscillator",
+   "title": "An inverted coil on itself flips every scan",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "nc": "Q"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "negated_coil_then_set",
+   "title": "A negated coil followed by a set",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "ncoil": "Q"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "B"
+        },
+        {
+         "set": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "garage_door",
+   "title": "Up and down with stop and interlock",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "OPEN",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "CLOSE",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "STOP",
+      "addr": "I0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "UP",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "DOWN",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "OPEN"
+          },
+          {
+           "no": "UP"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "nc": "DOWN"
+        },
+        {
+         "coil": "UP"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "CLOSE"
+          },
+          {
+           "no": "DOWN"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "nc": "UP"
+        },
+        {
+         "coil": "DOWN"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "OPEN": 1
+     },
+     "out": {
+      "UP": 1,
+      "DOWN": 0
+     }
+    },
+    {
+     "in": {
+      "OPEN": 0
+     },
+     "out": {
+      "UP": 1,
+      "DOWN": 0
+     }
+    },
+    {
+     "in": {
+      "CLOSE": 1
+     },
+     "out": {
+      "UP": 1,
+      "DOWN": 0
+     }
+    },
+    {
+     "in": {
+      "STOP": 1
+     },
+     "out": {
+      "UP": 0,
+      "DOWN": 0
+     }
+    },
+    {
+     "in": {
+      "STOP": 0
+     },
+     "out": {
+      "UP": 0,
+      "DOWN": 1
+     }
+    },
+    {
+     "in": {
+      "CLOSE": 0
+     },
+     "out": {
+      "UP": 0,
+      "DOWN": 1
+     }
+    },
+    {
+     "in": {
+      "OPEN": 1
+     },
+     "out": {
+      "UP": 0,
+      "DOWN": 1
+     }
+    },
+    {
+     "in": {
+      "STOP": 1
+     },
+     "out": {
+      "UP": 0,
+      "DOWN": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "priority_encoder",
+   "title": "The highest input wins",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "I0",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "I1",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "I2",
+      "addr": "I0.2",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q0",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q1",
+      "addr": "Q0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q2",
+      "addr": "Q0.2",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "I2"
+        },
+        {
+         "coil": "Q2"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "I1"
+        },
+        {
+         "nc": "I2"
+        },
+        {
+         "coil": "Q1"
+        }
+       ]
+      }
+     },
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "I0"
+        },
+        {
+         "nc": "I1"
+        },
+        {
+         "nc": "I2"
+        },
+        {
+         "coil": "Q0"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "I0": 1
+     },
+     "out": {
+      "Q0": 1,
+      "Q1": 0,
+      "Q2": 0
+     }
+    },
+    {
+     "in": {
+      "I1": 1
+     },
+     "out": {
+      "Q0": 0,
+      "Q1": 1,
+      "Q2": 0
+     }
+    },
+    {
+     "in": {
+      "I2": 1
+     },
+     "out": {
+      "Q0": 0,
+      "Q1": 0,
+      "Q2": 1
+     }
+    },
+    {
+     "in": {
+      "I2": 0
+     },
+     "out": {
+      "Q0": 0,
+      "Q1": 1,
+      "Q2": 0
+     }
+    },
+    {
+     "in": {
+      "I1": 0
+     },
+     "out": {
+      "Q0": 1,
+      "Q1": 0,
+      "Q2": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "empty_program",
+   "title": "No rungs: nothing changes",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": []
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1
+     },
+     "out": {
+      "A": 1,
+      "Q": 0
+     }
+    },
+    {
+     "in": {
+      "A": 0
+     },
+     "out": {
+      "A": 0,
+      "Q": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "input_image_stable",
+   "title": "An input that is not mentioned keeps its value",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "B",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "no": "B"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "in": {
+      "A": 1,
+      "B": 1
+     },
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 1
+     }
+    },
+    {
+     "in": {
+      "B": 0
+     },
+     "out": {
+      "Q": 0
+     }
+    },
+    {
+     "in": {},
+     "out": {
+      "Q": 0
+     }
+    }
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "scenario_start_stop",
+   "title": "Start-stop over a time script",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "START",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "STOP",
+      "addr": "I0.1",
+      "type": "BOOL"
+     },
+     {
+      "name": "MOTOR",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "parallel": [
+          {
+           "no": "START"
+          },
+          {
+           "no": "MOTOR"
+          }
+         ]
+        },
+        {
+         "nc": "STOP"
+        },
+        {
+         "coil": "MOTOR"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 100,
+      "set": {
+       "START": 1
+      }
+     },
+     {
+      "t": 150,
+      "set": {
+       "START": 0
+      }
+     },
+     {
+      "t": 300,
+      "set": {
+       "STOP": 1
+      }
+     },
+     {
+      "t": 350,
+      "set": {
+       "STOP": 0
+      }
+     }
+    ],
+    "duration": 500
+   },
+   "expect": [
+    {
+     "t": 0,
+     "tag": "MOTOR",
+     "value": 0
+    },
+    {
+     "t": 90,
+     "tag": "MOTOR",
+     "value": 0
+    },
+    {
+     "t": 100,
+     "tag": "MOTOR",
+     "value": 1
+    },
+    {
+     "t": 299,
+     "tag": "MOTOR",
+     "value": 1
+    },
+    {
+     "t": 300,
+     "tag": "MOTOR",
+     "value": 0
+    },
+    {
+     "t": 500,
+     "tag": "MOTOR",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "scenario_event_between_scans",
+   "title": "An event between scans is applied at the next scan",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 15,
+      "set": {
+       "A": 1
+      }
+     },
+     {
+      "t": 42,
+      "set": {
+       "A": 0
+      }
+     }
+    ],
+    "duration": 100
+   },
+   "expect": [
+    {
+     "t": 10,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 19,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 20,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 40,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 50,
+     "tag": "Q",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "scenario_scan_time",
+   "title": "A scan time of 20 ms",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 20
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "p": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 0,
+      "set": {
+       "A": 0
+      }
+     },
+     {
+      "t": 20,
+      "set": {
+       "A": 1
+      }
+     }
+    ],
+    "duration": 100
+   },
+   "expect": [
+    {
+     "t": 0,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 19,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 20,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 39,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 40,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 100,
+     "tag": "Q",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "scenario_same_time_order",
+   "title": "Events at the same time are applied in order",
+   "program": {
+    "schema": "plclab-v1",
+    "meta": {
+     "scanMs": 10
+    },
+    "tags": [
+     {
+      "name": "A",
+      "addr": "I0.0",
+      "type": "BOOL"
+     },
+     {
+      "name": "Q",
+      "addr": "Q0.0",
+      "type": "BOOL"
+     }
+    ],
+    "rungs": [
+     {
+      "logic": {
+       "series": [
+        {
+         "no": "A"
+        },
+        {
+         "coil": "Q"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "scenario": {
+    "events": [
+     {
+      "t": 10,
+      "set": {
+       "A": 1
+      }
+     },
+     {
+      "t": 10,
+      "set": {
+       "A": 0
+      }
+     },
+     {
+      "t": 30,
+      "set": {
+       "A": 0
+      }
+     },
+     {
+      "t": 30,
+      "set": {
+       "A": 1
+      }
+     }
+    ],
+    "duration": 50
+   },
+   "expect": [
+    {
+     "t": 10,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 20,
+     "tag": "Q",
+     "value": 0
+    },
+    {
+     "t": 30,
+     "tag": "Q",
+     "value": 1
+    },
+    {
+     "t": 50,
+     "tag": "Q",
+     "value": 1
+    }
+   ]
+  }
+ ]
+}

@@ -64,7 +64,7 @@ class qtype_plclab_renderer extends qtype_with_combined_feedback_renderer {
     }
 
     /**
-     * The result of the grading, built from the server-side report.
+     * The result of the grading, built from the server-side report: one line per check.
      *
      * @param array $report verifier report
      * @return string
@@ -76,9 +76,26 @@ class qtype_plclab_renderer extends qtype_with_combined_feedback_renderer {
                 'alert alert-danger mt-2'
             );
         }
-        return html_writer::div(
+        $output = html_writer::div(
             get_string('rungs_used', 'qtype_plclab', $report['rungs']),
             'alert alert-info mt-2'
         );
+        if ($report['results'] === []) {
+            return $output;
+        }
+        $items = '';
+        foreach ($report['results'] as $result) {
+            $label = $result['label'] !== '' ? $result['label'] : get_string('check_' . $result['type'], 'qtype_plclab');
+            $state = get_string($result['passed'] ? 'result_passed' : 'result_failed', 'qtype_plclab');
+            $text = html_writer::tag('strong', s($label)) . ': ' . $state;
+            if ($result['detail'] !== null) {
+                $text .= ' ' . s(get_string('result_detail', 'qtype_plclab', (object) $result['detail']));
+            } else if ($result['reason'] !== '') {
+                $text .= ' ' . s(get_string('result_reason', 'qtype_plclab', $result['reason']));
+            }
+            $items .= html_writer::tag('li', $text, ['class' => $result['passed'] ? 'text-success' : 'text-danger']);
+        }
+        return $output . html_writer::tag('p', get_string('results', 'qtype_plclab'), ['class' => 'mb-1 font-weight-bold']) .
+            html_writer::tag('ul', $items, ['class' => 'plclab-results']);
     }
 }
