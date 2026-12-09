@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 - 2026-12-09 (alpha)
+- Requires filter_plclab 0.8.0; quiz attempts explicitly disable sandbox tag forcing (`allowForce: false`) so graded
+  runs always evaluate the real submitted program.
+
 ## 0.7.0 - 2026-12-09 (alpha)
 - PHP HMI operator panel validator and binding checker (`classes/local/panel.php`), the exact twin of `filter_plclab`
   0.7.0.

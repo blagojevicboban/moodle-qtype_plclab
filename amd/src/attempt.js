@@ -63,6 +63,7 @@ export async function init(config) {
         showPresets: false,
         readOnly: config.readOnly,
         monitor: true,
+        allowForce: false,
         onChange: (edited) => {
             input.value = JSON.stringify(edited);
         },
