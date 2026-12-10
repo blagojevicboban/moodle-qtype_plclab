@@ -56,10 +56,12 @@ export async function init(config) {
         return;
     }
     await load();
-    const program = parseProgram(input.value) || parseProgram(config.startProgram) ||
+    const start = parseProgram(config.startProgram);
+    const program = parseProgram(input.value) || start ||
         {schema: 'plclab-v1', tags: [], rungs: []};
     const workspace = new Workspace(container, {
         program,
+        original: start,
         showPresets: false,
         readOnly: config.readOnly,
         monitor: true,
