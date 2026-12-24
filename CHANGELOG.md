@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3 - 2026-12-24
+- Fixed: images in hints and in the feedback are shown to the student.
+
 ## 1.0.2 - 2026-12-24
 - Fixed: hints are saved, and the edit form shows the saved feedback and hints again.
 
