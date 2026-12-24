@@ -77,6 +77,7 @@ class qtype_plclab extends question_type {
         $options->showmonitor = !empty($question->showmonitor) ? 1 : 0;
         $options = $this->save_combined_feedback_helper($options, $question, $context, true);
         $DB->update_record('qtype_plclab_options', $options);
+        $this->save_hints($question, true);
         return $options;
     }
 
@@ -131,5 +132,30 @@ class qtype_plclab extends question_type {
         $format->import_combined_feedback($imported, $data, true);
         $format->import_hints($imported, $data, true, false, $format->get_format($imported->questiontextformat));
         return $imported;
+    }
+
+    /**
+     * Move the files of the question to another context.
+     *
+     * @param int $questionid question id
+     * @param int $oldcontextid old context id
+     * @param int $newcontextid new context id
+     */
+    public function move_files($questionid, $oldcontextid, $newcontextid) {
+        parent::move_files($questionid, $oldcontextid, $newcontextid);
+        $this->move_files_in_combined_feedback($questionid, $oldcontextid, $newcontextid);
+        $this->move_files_in_hints($questionid, $oldcontextid, $newcontextid);
+    }
+
+    /**
+     * Delete the files of the question.
+     *
+     * @param int $questionid question id
+     * @param int $contextid context id
+     */
+    protected function delete_files($questionid, $contextid) {
+        parent::delete_files($questionid, $contextid);
+        $this->delete_files_in_combined_feedback($questionid, $contextid);
+        $this->delete_files_in_hints($questionid, $contextid);
     }
 }
