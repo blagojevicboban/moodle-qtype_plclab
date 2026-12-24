@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 - 2026-12-24
+- Fixed: PLCLab questions can be imported from and exported to Moodle XML (the combined feedback broke the import).
+
 ## 1.0.0 - 2026-12-09 (stable)
 - First stable release of the PLCLab question type (`MATURITY_STABLE`, requires `filter_plclab` 1.0.0).
 - Complete PHP server-side verifier matching the JavaScript engine bit-for-bit across 77 scan cases, 9 scenarios,
