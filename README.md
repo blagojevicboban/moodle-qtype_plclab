@@ -1,5 +1,7 @@
 # moodle-qtype_plclab
 
+**Website:** [PLCLab on CodeLab Edu](https://codelabedu.com/plc-ladder-moodle) · [playground](https://codelabedu.com/play-plclab) · [free question packs](https://codelabedu.com/packs)
+
 Question type of the PLCLab family (programmable logic controller simulator for Moodle). The student writes, completes
 or repairs a ladder program, wires PLC hardware terminals or binds HMI panel elements; the PHP server re-executes the
 submission and computes the official grade. Requires `filter_plclab`.
