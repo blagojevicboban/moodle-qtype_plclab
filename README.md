@@ -21,3 +21,12 @@ submission and computes the official grade. Requires `filter_plclab`.
 All golden cases in `tests/fixtures/` are shared with `filter_plclab` and verified by PHPUnit (`qtype_plclab_testsuite`).
 
 License: GNU GPL v3 or later.
+
+## Support the project
+
+This plugin is free and open source, and every feature in it stays free. If it is useful in your teaching, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/blagojevicboban)
+- [Donate via PayPal](https://paypal.me/blagojevicboban)
+
+A donation is voluntary. It does not unlock features or buy support. Bug reports and ideas are just as welcome in the issue tracker of this repository.
