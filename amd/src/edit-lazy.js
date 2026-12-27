@@ -21,9 +21,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Notification from 'core/notification';
 import Templates from 'core/templates';
 import {getString} from 'core/str';
 import {load as loadFilterStrings} from 'filter_plclab/ui/langload';
+import {makeCheckTemplate, evaluateCheck} from './checks-lazy';
 
 const CHECK_TYPES = [
     'output_at', 'timing', 'counter_value', 'register_value',
@@ -46,107 +48,31 @@ function parseChecks(raw) {
 }
 
 /**
- * Build a starter check template using real tags/blocks from the current program.
+ * Does the textarea hold something else than a JSON array? Such a text is never overwritten.
  *
- * @param {string} type
- * @param {string} label
- * @param {number} weight
- * @param {object|null} program
- * @returns {object}
+ * @param {string} raw
+ * @returns {boolean}
  */
-function makeCheckTemplate(type, label, weight, program) {
-    const tags = (program && Array.isArray(program.tags)) ? program.tags : [];
-    const input = tags.find((tg) => tg.addr && tg.addr.startsWith('I')) || {name: 'START'};
-    const output = tags.find((tg) => tg.addr && tg.addr.startsWith('Q')) || {name: 'MOTOR'};
-    const word = tags.find((tg) => tg.type === 'INT') || {name: 'R'};
-    const block = (program && Array.isArray(program.blocks) && program.blocks[0]) || {name: 'C1'};
-    const base = {type, label: label || type, weight: Math.max(1, Math.trunc(weight) || 1)};
-    const scenario = {events: [{t: 100, set: {[input.name]: 1}}], duration: 500};
-
-    if (type === 'output_at') {
-        return {...base, scenario, expect: [{t: 100, tag: output.name, value: 1}]};
+function isBroken(raw) {
+    try {
+        return !Array.isArray(JSON.parse(raw.trim() || '[]'));
+    } catch (e) {
+        return true;
     }
-    if (type === 'timing') {
-        return {...base, scenario, tag: output.name, value: 1, at: 100, tolerance: 20};
-    }
-    if (type === 'counter_value') {
-        return {...base, scenario, expect: [{t: 200, counter: block.name, value: 1}]};
-    }
-    if (type === 'register_value' || type === 'scenario') {
-        return {...base, scenario, expect: [{t: 200, tag: word.name, value: 0}]};
-    }
-    if (type === 'closed_loop') {
-        return {...base, duration: 5000, events: [], invariants: [], eventually: []};
-    }
-    if (type === 'wiring') {
-        return base;
-    }
-    return {
-        ...base,
-        require: [{kind: 'lamp', tag: output.name}],
-    };
 }
 
 /**
- * Evaluate a scenario-based check (output_at, timing, counter_value, register_value, scenario).
+ * Text of the outcome of a check, the same as the one the student sees after grading.
  *
- * @param {object} program
- * @param {object} check
- * @param {object} engines
- * @returns {{passed: boolean, reason: string}}
+ * @param {{passed: boolean, reason: string, detail: (object|null)}} result
+ * @returns {Promise<string>}
  */
-function evaluateScenarioCheck(program, check, engines) {
-    const run = engines.runScenario(program, check.scenario);
-    if (check.type === 'timing') {
-        const tol = check.tolerance ?? (program.meta && program.meta.scanMs) ?? 10;
-        const target = check.value ? 1 : 0;
-        const hit = run.samples.find((s) => Math.abs(s.t - check.at) <= tol &&
-            engines.valueAt(run, s.t, check.tag) === target);
-        return {passed: Boolean(hit), reason: hit ? '' : `Expected ${check.tag}=${target} near ${check.at} ms.`};
+async function resultText(result) {
+    const status = await getString(result.passed ? 'result_passed' : 'result_failed', 'qtype_plclab');
+    if (result.detail) {
+        return status + '. ' + await getString('result_detail', 'qtype_plclab', result.detail);
     }
-    const list = check.expect || [];
-    for (const ex of list) {
-        const name = check.type === 'counter_value' ? `${ex.counter}.CV` : ex.tag;
-        const actual = engines.valueAt(run, ex.t, name);
-        if (actual !== ex.value) {
-            return {passed: false, reason: `At ${ex.t} ms: ${name} is ${actual}, expected ${ex.value}.`};
-        }
-    }
-    return {passed: true, reason: ''};
-}
-
-/**
- * Evaluate a single check against the current program using the filter_plclab engines.
- *
- * @param {object} program
- * @param {object} check
- * @param {object} engines
- * @returns {{passed: boolean, reason: string}}
- */
-function evaluateCheck(program, check, engines) {
-    if (check.type === 'wiring') {
-        if (!program.wiring) {
-            return {passed: false, reason: 'No wiring board in program.'};
-        }
-        const ok = Boolean(engines.checkWiring(program.wiring)?.ok);
-        return {passed: ok, reason: ok ? '' : 'Wiring issues detected.'};
-    }
-    if (check.type === 'panel_binding') {
-        if (!program.panel) {
-            return {passed: false, reason: 'No HMI panel in program.'};
-        }
-        const ok = Boolean(engines.checkPanelBindings(program.panel, check.require || [])?.ok);
-        return {passed: ok, reason: ok ? '' : 'Missing panel bindings.'};
-    }
-    if (check.type === 'closed_loop') {
-        if (!program.process) {
-            return {passed: false, reason: 'No process scene in program.'};
-        }
-        const run = engines.runClosedLoop(program, {events: check.events || [], duration: check.duration || 1000});
-        const res = engines.checkClosedLoop(run, check);
-        return {passed: Boolean(res?.passed), reason: res?.reason ? String(res.reason) : ''};
-    }
-    return evaluateScenarioCheck(program, check, engines);
+    return result.reason ? status + '. ' + await getString('result_reason', 'qtype_plclab', result.reason) : status;
 }
 
 /**
@@ -167,15 +93,14 @@ export async function init(config) {
         ,
         {Workspace},
         {validate},
-        {runScenario, valueAt},
+        {validateScenario, runScenario, valueAt},
         {runClosedLoop, checkClosedLoop},
         {checkWiring},
         {checkPanelBindings},
         typeLabels,
         noChecksText,
         removeText,
-        passedText,
-        failedText,
+        brokenText,
     ] = await Promise.all([
         loadFilterStrings(),
         import('filter_plclab/ui/workspace-lazy'),
@@ -187,11 +112,12 @@ export async function init(config) {
         Promise.all(CHECK_TYPES.map((type) => getString('check_' + type, 'qtype_plclab'))),
         getString('builder_nochecks', 'qtype_plclab'),
         getString('builder_remove', 'qtype_plclab'),
-        getString('result_passed', 'qtype_plclab'),
-        getString('result_failed', 'qtype_plclab'),
+        getString('error_checks', 'qtype_plclab', 'JSON'),
     ]);
 
-    const engines = {runScenario, valueAt, runClosedLoop, checkClosedLoop, checkWiring, checkPanelBindings};
+    const engines = {
+        validateScenario, runScenario, valueAt, runClosedLoop, checkClosedLoop, checkWiring, checkPanelBindings,
+    };
     const types = CHECK_TYPES.map((value, i) => ({value, label: typeLabels[i]}));
     const rendered = await Templates.renderForPromise('qtype_plclab/builder', {types});
     Templates.replaceNodeContents(host, rendered.html, rendered.js);
@@ -293,6 +219,11 @@ export async function init(config) {
     renderChecks();
 
     host.querySelector('[data-action="addcheck"]')?.addEventListener('click', () => {
+        resultsBox.replaceChildren();
+        if (isBroken(checksInput.value)) {
+            resultsBox.textContent = brokenText;
+            return;
+        }
         const type = host.querySelector('[data-region="checktype"]').value;
         const label = host.querySelector('[data-region="checklabel"]').value.trim();
         const weight = Number(host.querySelector('[data-region="checkweight"]').value);
@@ -302,29 +233,27 @@ export async function init(config) {
         renderChecks();
     });
 
-    host.querySelector('[data-action="testchecks"]')?.addEventListener('click', () => {
+    const testChecks = async() => {
         const program = workspace.getProgram();
         const list = parseChecks(checksInput.value);
-        resultsBox.replaceChildren();
         if (!program || !list.length) {
+            resultsBox.replaceChildren();
             return;
         }
+        const results = list.map((chk) => evaluateCheck(program, chk, engines));
+        const texts = await Promise.all(results.map(resultText));
         const ul = document.createElement('ul');
         ul.className = 'list-unstyled small mb-0';
-        list.forEach((chk, idx) => {
+        results.forEach((result, idx) => {
             const li = document.createElement('li');
-            let res;
-            try {
-                res = evaluateCheck(program, chk, engines);
-            } catch (err) {
-                res = {passed: false, reason: err && err.message ? err.message : 'Error'};
-            }
-            li.className = res.passed ? 'text-success' : 'text-danger';
-            const label = chk.label || chk.type || `#${idx + 1}`;
-            const status = res.passed ? passedText : failedText;
-            li.textContent = `${label}: ${status}${res.reason ? ' — ' + res.reason : ''}`;
+            li.className = result.passed ? 'text-success' : 'text-danger';
+            li.textContent = `${list[idx].label || list[idx].type || '#' + (idx + 1)}: ${texts[idx]}`;
             ul.appendChild(li);
         });
-        resultsBox.appendChild(ul);
+        resultsBox.replaceChildren(ul);
+    };
+
+    host.querySelector('[data-action="testchecks"]')?.addEventListener('click', () => {
+        testChecks().catch(Notification.exception);
     });
 }

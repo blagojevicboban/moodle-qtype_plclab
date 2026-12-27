@@ -41,6 +41,7 @@ class qtype_plclab_edit_form extends question_edit_form {
     protected function definition_inner($mform) {
         global $PAGE;
         $mform->addElement('header', 'plclabheader', get_string('plclabheader', 'qtype_plclab'));
+        $mform->setExpanded('plclabheader');
         $mform->addElement(
             'static',
             'plclabbuilder',
