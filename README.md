@@ -6,7 +6,7 @@ Question type of the PLCLab family (programmable logic controller simulator for 
 or repairs a ladder program, wires PLC hardware terminals or binds HMI panel elements; the PHP server re-executes the
 submission and computes the official grade. Requires `filter_plclab`.
 
-**Release:** `1.0.0` (stable, Moodle 4.5 to 5.3).
+**Release:** `1.0.4` (stable, Moodle 4.5 to 5.3).
 
 ## Check types
 

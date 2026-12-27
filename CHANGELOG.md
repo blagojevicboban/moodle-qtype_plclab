@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4 - 2026-12-27
+- Fixed: the question type shows the PLCLab ladder icon instead of the LogicLab icon.
+
 ## 1.0.3 - 2026-12-24
 - Fixed: images in hints and in the feedback are shown to the student.
 
