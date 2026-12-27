@@ -22,17 +22,16 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {Workspace} from 'filter_plclab/ui/workspace';
 import {load} from 'filter_plclab/ui/langload';
-import {validate} from 'filter_plclab/engine/program';
 
 /**
  * Parse a program JSON string; null when empty or invalid.
  *
  * @param {string} text JSON text
+ * @param {Function} validate plclab-v1 validator
  * @returns {(object|null)}
  */
-function parseProgram(text) {
+export function parseProgram(text, validate) {
     if (!text) {
         return null;
     }
@@ -55,16 +54,20 @@ export async function init(config) {
     if (!container || !input) {
         return;
     }
-    await load();
-    const start = parseProgram(config.startProgram);
-    const program = parseProgram(input.value) || start ||
+    const [, {Workspace}, {validate}] = await Promise.all([
+        load(),
+        import('filter_plclab/ui/workspace-lazy'),
+        import('filter_plclab/engine/program-lazy'),
+    ]);
+    const start = parseProgram(config.startProgram, validate);
+    const program = parseProgram(input.value, validate) || start ||
         {schema: 'plclab-v1', tags: [], rungs: []};
     const workspace = new Workspace(container, {
         program,
         original: start,
         showPresets: false,
         readOnly: config.readOnly,
-        monitor: true,
+        monitor: config.monitor !== false,
         allowForce: false,
         onChange: (edited) => {
             input.value = JSON.stringify(edited);

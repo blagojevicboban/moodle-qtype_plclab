@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-27
+- Added a lazy-loaded visual program editor and Test Builder (`qtype_plclab/edit`, `edit-lazy`) in the question editing form, with starter templates for all 8 check types and a live "Test checks" preview button.
+- Fixed `attempt.js` to honour the question's `showmonitor` setting (`config.monitor`) and lazy-load `filter_plclab` modules.
+- Raised maximum program JSON size (`program::MAX_BYTES`) to 256 KB to match `assignsubmission_plclab`.
+- Enabled unconditional Moodle Plugin CI on pull requests and forks.
+
 ## 1.0.4 - 2026-12-27
 - Fixed: the question type shows the PLCLab ladder icon instead of the LogicLab icon.
 

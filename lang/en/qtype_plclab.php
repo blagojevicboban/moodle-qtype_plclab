@@ -24,6 +24,14 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['builder_addcheck'] = 'Add check';
+$string['builder_checktype'] = 'Check type';
+$string['builder_label'] = 'Label';
+$string['builder_nochecks'] = 'No checks defined yet.';
+$string['builder_remove'] = 'Remove';
+$string['builder_testchecks'] = 'Test checks on current program';
+$string['builder_title'] = 'Visual program and check builder';
+$string['builder_weight'] = 'Weight';
 $string['check_closed_loop'] = 'Closed-loop process check';
 $string['check_counter_value'] = 'Counter values over time';
 $string['check_output_at'] = 'Output values over time';

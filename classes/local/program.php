@@ -32,8 +32,8 @@ namespace qtype_plclab\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class program {
-    /** Largest accepted program JSON in bytes. */
-    public const MAX_BYTES = 65536;
+    /** Largest accepted program JSON in bytes (256 KB). */
+    public const MAX_BYTES = 262144;
 
     /** Schema name. */
     public const SCHEMA = 'plclab-v1';

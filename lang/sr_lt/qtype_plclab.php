@@ -24,6 +24,14 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['builder_addcheck'] = 'Dodaj proveru';
+$string['builder_checktype'] = 'Tip provere';
+$string['builder_label'] = 'Oznaka';
+$string['builder_nochecks'] = 'Još nema definisanih provera.';
+$string['builder_remove'] = 'Ukloni';
+$string['builder_testchecks'] = 'Testiraj provere na trenutnom programu';
+$string['builder_title'] = 'Vizuelni uređivač programa i provera';
+$string['builder_weight'] = 'Težina';
 $string['check_closed_loop'] = 'Provera zatvorene petlje procesa';
 $string['check_counter_value'] = 'Vrednosti brojača u vremenu';
 $string['check_output_at'] = 'Vrednosti izlaza u vremenu';

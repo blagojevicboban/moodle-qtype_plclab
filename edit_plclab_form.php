@@ -39,7 +39,19 @@ class qtype_plclab_edit_form extends question_edit_form {
      * @param MoodleQuickForm $mform
      */
     protected function definition_inner($mform) {
+        global $PAGE;
         $mform->addElement('header', 'plclabheader', get_string('plclabheader', 'qtype_plclab'));
+        $mform->addElement(
+            'static',
+            'plclabbuilder',
+            '',
+            html_writer::div('', 'qtype-plclab-builder-host', ['id' => 'qtype-plclab-builder'])
+        );
+        $PAGE->requires->js_call_amd('qtype_plclab/edit', 'init', [[
+            'containerId' => 'qtype-plclab-builder',
+            'startId' => 'id_startprogram',
+            'checksId' => 'id_checks',
+        ]]);
         $mform->addElement(
             'textarea',
             'startprogram',

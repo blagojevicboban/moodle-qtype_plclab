@@ -24,6 +24,14 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['builder_addcheck'] = 'Додај проверу';
+$string['builder_checktype'] = 'Тип провере';
+$string['builder_label'] = 'Ознака';
+$string['builder_nochecks'] = 'Још нема дефинисаних провера.';
+$string['builder_remove'] = 'Уклони';
+$string['builder_testchecks'] = 'Тестирај провере на тренутном програму';
+$string['builder_title'] = 'Визуелни уређивач програма и провера';
+$string['builder_weight'] = 'Тежина';
 $string['check_closed_loop'] = 'Провера затворене петље процеса';
 $string['check_counter_value'] = 'Вредности бројача у времену';
 $string['check_output_at'] = 'Вредности излаза у времену';
