@@ -73,6 +73,15 @@ class qtype_plclab_edit_form extends question_edit_form {
         $mform->addElement('advcheckbox', 'showmonitor', get_string('showmonitor', 'qtype_plclab'));
         $mform->addHelpButton('showmonitor', 'showmonitor', 'qtype_plclab');
 
+        $mform->addElement(
+            'advcheckbox',
+            'aihints',
+            get_string('aihints', 'qtype_plclab'),
+            get_string('aihints_desc', 'qtype_plclab')
+        );
+        $mform->addHelpButton('aihints', 'aihints', 'qtype_plclab');
+        $mform->setDefault('aihints', 0);
+
         $this->add_combined_feedback_fields(true);
         $this->add_interactive_settings(true, true);
     }

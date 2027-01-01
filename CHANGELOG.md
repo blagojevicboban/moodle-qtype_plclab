@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 - 2027-01-01
+- New option *Lab Tutor hints* of a question: with the plugin `local_labtutor` 0.8.0 or later installed and switched on, students can ask for hints on that question, also in a quiz. Off by default. The option is kept in Moodle XML and in backups.
+
 ## 1.1.0 - 2026-12-27
 - Added a lazy-loaded visual program editor and Test Builder (`qtype_plclab/edit`, `edit-lazy`) in the question editing form, with starter templates for all 8 check types and a live "Test checks" preview button.
 - "Test checks" follows the same rules as the server for all check types and shows the same messages as the graded attempt.

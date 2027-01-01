@@ -47,6 +47,7 @@ class backup_qtype_plclab_plugin extends backup_qtype_plugin {
             'partiallycorrectfeedback', 'partiallycorrectfeedbackformat',
             'incorrectfeedback', 'incorrectfeedbackformat',
             'shownumcorrect',
+            'aihints',
         ];
         $plclab = new backup_nested_element('plclab', ['id'], $fields);
         $pluginwrapper->add_child($plclab);
